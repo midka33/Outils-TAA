@@ -1,10 +1,64 @@
-# Outils TAA — Paramètres des pièces (développement V1)
+# Outils TAA — Panneau Paramètres : numérotation et renommage multiple
 
-**État :** bêta WPF/Revit avec deux fenêtres dédiées ; 973 tests automatisés
+## Référence actuelle — 30 novembre 2026
+
+**État GitHub :** les deux modules sont **fusionnés dans `main` via la PR #64** (commit de fusion `0e976cb43d0dea6a240c450b9b6119ea6b8a9669`). Ils ne figurent **pas** dans le tag de release `v1.5.0` du 17 novembre 2026. En cas de divergence entre le présent chapitre et les journaux chronologiques ci-dessous, ce chapitre fait foi.
+
+**Compatibilité cible :** Revit 2025.4, pyRevit 5.x, IronPython et WPF ; aucune dépendance à Dynamo. Le panneau `OutilsTAA.tab/Parametres.panel/Commandes.stack/` contient deux boutons superposés distincts :
+
+| Commande | Parcours utilisateur | État |
+| --- | --- | --- |
+| **Numéroter les pièces** | Une fenêtre WPF : destination (par défaut « N° Appartement »), type de séquence, valeur initiale, pas, périmètre/sélection, aperçu avant/après, confirmation et application. | Fenêtre jugée bonne par l'utilisateur en Revit ; tous les scénarios métier ne sont pas attestés. |
+| **Modifier le texte** | **Étape 1 :** choisir catégorie, périmètre (sélection actuelle, vue active, projet entier), éléments et paramètre cible. **Étape 2 :** trois colonnes (valeurs des éléments, opération, aperçu avant/après), sélection individuelle, confirmation et application ; bouton **Retour** vers l'étape 1. | Fonctionnement du renommage et plusieurs corrections confirmé dans Revit ; recette complète restante. |
+
+### Choix des objets et des paramètres
+
+- Catégories du renommage : **Pièces, Textes, Fenêtres, Sols, Plafonds, Toits, Murs, Portes**. « Textes » signifie les notes textuelles Revit (`DB.TextNote`) : le choix du paramètre est désactivé et l'on peut continuer directement.
+- Pour les éléments de modèle, choisir un paramètre texte modifiable d'**instance** ou de **type** lorsque disponible. La modification d'un paramètre de type agit sur toutes les instances partageant ce type, même si seules certaines sont montrées dans la sélection : contrôler l'impact dans l'aperçu.
+- Dans la liste des éléments et l'aperçu, afficher la **valeur du paramètre choisi**, pas seulement l'identifiant technique ; une absence de valeur est affichée comme « (vide) ».
+- Le sélecteur « Paramètre à insérer » du mode **Formater** propose les paramètres lisibles disponibles. Le champ **FORMAT** affiche leur **nom** (avec distinction des homonymes), jamais un identifiant technique opaque. Le paramètre cible de l'étape 1 est proposé et inséré par défaut.
+
+### Opérations disponibles dans l'éditeur
+
+| Opération | Fonction |
+| --- | --- |
+| **Ajouter** | Préfixe ou suffixe, séparateur optionnel, prévention de répétition sur demande. |
+| **Supprimer** | Retirer le texte ciblé au début ou à la fin. |
+| **Remplacer** | Rechercher un texte et le remplacer littéralement. |
+| **Formater** | Composer un format avec valeurs existantes, index, famille et paramètres lisibles insérés. |
+
+La liste des modifications est recalculée avant application ; la case de confirmation et les protections du service Revit conditionnent l'écriture. Les éléments inchangés ou non modifiables ne produisent pas de modification. Ne pas considérer l'aperçu comme une preuve de réussite de la transaction dans Revit.
+
+### Architecture et vérifications
+
+- Points d'entrée : `Commandes.stack/TAA_NumeroterPieces.pushbutton/script.py` et `Commandes.stack/TAA_ModifierTextePieces.pushbutton/script.py`.
+- Interfaces : `ui/numbering_parameters.xaml`, `ui/rename_selection.xaml`, `ui/rename_editor.xaml` ; contrôleurs `ui/room_parameters_window.py` et `ui/text_rename_window.py`.
+- Adaptateurs Revit : `services/room_parameter_edit_service.py` et `services/text_rename_service.py` ; logique pure : `OutilsTAA.extension/lib/room_parameters/`.
+- Tests ciblés : `tests/test_room_parameter_engines.py` et `tests/test_room_parameter_wpf_contract.py`. Les résultats historiques ci-dessous sont attachés à leurs itérations ; ils **ne prouvent pas** un passage de la suite complète sur le commit actuel.
+
+**Confirmé par l'utilisateur dans Revit :** fenêtre de numérotation satisfaisante, renommage fonctionnel, retour vers le choix des éléments, collecte des portes/fenêtres corrigée, affichage du format initial lié au paramètre choisi. **À tester explicitement :** écriture de valeurs vides et de types, partage des paramètres de type, collisions, paramètres en lecture seule, groupes, annotations riches, transactions/rollback et non-régression des autres panneaux. Aucun essai Revit non rapporté n'est présenté comme validé.
+
+### Récupération de la version intégrée (Bash)
+
+```bash
+cd ~/Documents/GitHub/Outils-TAA
+git switch main
+git pull origin main
+```
+
+Redémarrer Revit après mise à jour de la copie de l'extension effectivement chargée par pyRevit. Une installation fondée uniquement sur le tag `v1.5.0` ne contient pas ces deux commandes.
+
+---
+
+## Historique des itérations — archive, non contractuelle
+
+Les sections qui suivent relatent les propositions et tests **aux dates indiquées**. Elles contiennent des choix ensuite abandonnés (fenêtre unique, catégorie « Familles » générique, branche non fusionnée) et d'anciennes mentions « non validé dans Revit ». Elles ne décrivent **pas** l'état actuel : se référer à la synthèse précédente.
+
+**État historique au 23/11 :** bêta WPF/Revit avec deux fenêtres dédiées ; 973 tests automatisés
 réussis (87 avertissements), saisie clavier Revit à confirmer et grisage
 de sélection toujours ouvert.
 **Cible :** Revit 2025.4, pyRevit 5.x (IronPython), WPF.
-**Branche :** `feature/room-parameter-tools`.
+**Branche de travail historique :** `feature/room-parameter-tools` (fusionnée depuis).
 
 ## Décision utilisateur — 23 novembre 2026
 

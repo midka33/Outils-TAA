@@ -1,5 +1,19 @@
 # Outils TAA — État de reprise du développement
 
+## État consolidé — 30 novembre 2026
+
+Le panneau **Paramètres** et ses **deux commandes** (Numéroter les pièces ; Modifier le texte / renommage multiple) sont désormais intégrés à `main` par la **PR #64**, commit de fusion `0e976cb43d0dea6a240c450b9b6119ea6b8a9669`. Le tag `v1.5.0` antérieur ne les contient pas. La branche `feature/room-parameter-tools` mentionnée plus bas correspond au développement historique, **pas** à une fonctionnalité encore en attente de fusion.
+
+**Architecture actuelle :** numérotation dans sa propre fenêtre WPF ; renommage en deux étapes (sélection puis éditeur à trois colonnes), catégories Pièces/Textes/Fenêtres/Sols/Plafonds/Toits/Murs/Portes, paramètres d'instance/type lorsqu'applicables, opérations Ajouter/Supprimer/Remplacer/Formater, aperçu et validation. Référence : [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
+
+**Validations Revit rapportées :** numérotation jugée bonne, renommage fonctionnel, portes/fenêtres collectées, format initial et navigation Retour confirmés. **Non confirmé :** recette exhaustive des types, valeurs vides, collisions, groupes, annotations mises en forme, rollback et non-régression intermodules. Les comptages de tests enregistrés dans les journaux ci-dessous se rapportent à des révisions antérieures et ne constituent pas une validation automatique du dernier `main`.
+
+**Prochaine étape :** campagne de recette Revit sur copie RVT, puis préparation éventuelle d'une release postérieure à `v1.5.0` ; ne pas déployer `main` en agence comme release stable sans ces contrôles.
+
+---
+
+### Journal des étapes précédentes (chronologique)
+
 ## Nouveau chantier indépendant — Paramètres des pièces (23/11/2026)
 
 **Retour de premier essai Revit (23/11) :** les deux boutons échouent à l'import

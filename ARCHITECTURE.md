@@ -31,11 +31,13 @@ Outils-TAA/
     ├── OutilsTAA.tab/
     │   ├── Export.panel/
     │   ├── Calculs.panel/
+    │   ├── Parametres.panel/
     │   ├── Controle.panel/
     │   ├── Annotation.panel/
     │   └── Utilitaires.panel/
     ├── lib/
-    │   └── common/
+    │   ├── common/
+    │   └── room_parameters/
     └── resources/
 ```
 
@@ -108,6 +110,17 @@ PublicationSet
 ### Calculs des pièces
 
 Responsable des calculs et traitements liés aux pièces. Il doit rester indépendant d'Export et partager uniquement l'infrastructure commune.
+
+### Paramètres — numérotation et renommage multiple
+
+Deux commandes indépendantes dans `Parametres.panel/Commandes.stack/` :
+
+- `TAA_NumeroterPieces.pushbutton` ouvre `ui/numbering_parameters.xaml` via `room_parameters_window.py` ; le service `room_parameter_edit_service.py` prépare et applique les valeurs.
+- `TAA_ModifierTextePieces.pushbutton` ouvre successivement `ui/rename_selection.xaml` et `ui/rename_editor.xaml` via `text_rename_window.py` ; `text_rename_service.py` collecte, prépare et applique les renommages.
+
+Les moteurs testables sans Revit résident dans `lib/room_parameters/` (`numbering_engine`, `text_transform_engine`, `format_engine`, `duplicate_checker`). Les services liés à l'API Revit sont distincts des moteurs purs. Un aperçu et une confirmation précèdent les écritures transactionnelles. Le panneau Calculs reste indépendant.
+
+Spécification, parcours et limites : [`docs/29_Parametres_Pieces.md`](docs/29_Parametres_Pieces.md). Intégration à `main` via PR #64 ; non inclus dans le tag historique v1.5.0.
 
 ### Contrôle / Annotation / Utilitaires
 

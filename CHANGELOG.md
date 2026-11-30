@@ -6,6 +6,12 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+### Consolidation Paramètres — 2026-11-30
+
+- Les commandes **Numéroter les pièces** et **Modifier le texte** sont intégrées dans `main` via la PR #64 ; elles ne faisaient pas partie du tag `v1.5.0` antérieur.
+- Les interfaces actuelles sont une fenêtre de numérotation autonome et un renommage en deux étapes / trois colonnes ; documentation et état de recette actualisés, sans changement de code métier.
+- Validation utilisateur Revit partielle confirmée ; recette exhaustive des paramètres de type, valeurs vides, groupes, annotations et non-régressions toujours requise.
+
 ### Correctif bêta Paramètres — 2026-11-23
 
 - Corrigé le chargement IronPython de `System.Data` avant l'import de `DataTable` (erreur constatée sur les deux boutons dans Revit).

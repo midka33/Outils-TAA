@@ -46,10 +46,10 @@ Les anciennes étapes, audits et recettes de campagne sont sous
 
 - `18_Calculs_Pieces_Tests_Revit.md` — campagne de validation Revit.
 
-## Paramètres des pièces (développement indépendant)
+## Paramètres — numérotation et renommage multiple (intégré à `main`)
 
-- `29_Parametres_Pieces.md` — architecture V1 du nouveau panneau Paramètres et
-  état des moteurs avant conception des interfaces WPF.
+- `29_Parametres_Pieces.md` — parcours actuel des deux commandes WPF, catégories,
+  paramètres d'instance/type, opérations de renommage, architecture, recette et historique.
 
 ## Plans de vente
 

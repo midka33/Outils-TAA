@@ -2,6 +2,21 @@
 
 # Chapter 08 — Testing
 
+## Recette ciblée — panneau Paramètres (ajout du 30/11/2026)
+
+Les deux modules fusionnés dans `main` via PR #64 sont **distincts** de la release `v1.5.0`. Exécuter les contrats Python hors Revit, puis une recette manuelle sous Revit 2025.4 / pyRevit 5.x sur une **copie** du projet :
+
+```bash
+python -m pytest tests/test_room_parameter_engines.py tests/test_room_parameter_wpf_contract.py -q
+```
+
+- **Numéroter :** destination « N° Appartement » présélectionnée, saisies valeur initiale/pas, ordre de sélection, pièces déjà sélectionnées, aperçu/confirmation, répétitions et paramètres en lecture seule.
+- **Renommer :** chaque catégorie (dont notes textuelles, portes et fenêtres), chacun des périmètres, paramètre d'instance **et de type**, sélection/désélection, retour à l'étape 1, quatre opérations, format par noms lisibles, paramètres homonymes et valeurs vides.
+- **Sécurité :** visibilité des instances affectées par un même type, groupes, éléments liés ou non modifiables, collisions, changement de valeur entre aperçu et application, annulation et rollback, préservation des mises en forme locales des notes.
+- **Non-régression :** démarrage des deux outils après redémarrage de Revit, Calculs des pièces, Export et Plans de vente.
+
+Noter les résultats par cas et par commit dans `docs/ETAT_PROJET.md` / `docs/29_Parametres_Pieces.md`. Les seules validations Revit déjà remontées portent sur certains parcours UI ; **aucune recette intégrale n'est acquise**.
+
 **Version :** 1.1  
 **Statut :** Référence  
 **Cible :** Revit 2025.4 / pyRevit 5.x  

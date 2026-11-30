@@ -18,22 +18,27 @@ OutilsTAA.extension/
 ├── OutilsTAA.tab/
 │   ├── Export.panel/
 │   ├── Calculs.panel/
+│   ├── Parametres.panel/
 │   ├── Controle.panel/
 │   ├── Annotation.panel/
 │   └── Utilitaires.panel/
 └── lib/
-    └── common/
+    ├── common/
+    └── room_parameters/
 ```
 
 Les noms affichés à l'utilisateur sont :
 
 - **Export**
 - **Calculs des pièces**
+- **Paramètres** — « Numéroter les pièces » et « Modifier le texte »
 - **Contrôle**
 - **Annotation**
 - **Utilitaires**
 
 Les noms de dossiers pyRevit restent volontairement sans accents afin de respecter les conventions techniques : `Controle.panel` et `Calculs.panel`.
+
+Le panneau `Parametres.panel/Commandes.stack/` regroupe deux points d'entrée indépendants. La numérotation utilise sa propre fenêtre WPF ; le renommage utilise un écran de sélection puis un éditeur à trois colonnes. Les services Revit sont dans `Parametres.panel/services/` et les moteurs métier sans dépendance Revit dans `lib/room_parameters/`. Voir [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
 
 ## Structure des modules
 
