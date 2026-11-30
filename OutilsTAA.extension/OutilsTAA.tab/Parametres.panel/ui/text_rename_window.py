@@ -51,7 +51,7 @@ def _parameter_display(element, parameter_id):
 class RenameSelectionWindow(forms.WPFWindow):
     SCOPES = ("Sélection actuelle", "Vue active", "Projet entier")
 
-    def __init__(self):
+    def __init__(self, previous_state=None):
         self._ready = False
         forms.WPFWindow.__init__(self, os.path.join(UI_DIR, "rename_selection.xaml"))
         load_resource_dictionary(self, THEME)
@@ -68,10 +68,28 @@ class RenameSelectionWindow(forms.WPFWindow):
             self.CategoryCombo.Items.Add(category)
         for scope in self.SCOPES:
             self.ScopeCombo.Items.Add(scope)
-        self.CategoryCombo.SelectedIndex = 0
-        self.ScopeCombo.SelectedIndex = 0
+        previous_state = previous_state or {}
+        self.CategoryCombo.SelectedItem = previous_state.get("category", "Pièces")
+        self.ScopeCombo.SelectedItem = previous_state.get("scope", self.SCOPES[0])
         self._ready = True
         self.reload_targets()
+        if previous_state and hasattr(self, "table"):
+            chosen_keys = previous_state.get("enabled_keys", set())
+            for row in self.table.Rows:
+                row["Enabled"] = row["Key"] in chosen_keys
+            selected_id = previous_state.get("parameter_id")
+            selected_level = previous_state.get("level", "instance")
+            for index, option in enumerate(self.ParameterCombo.Items):
+                if option.Id == selected_id and option.Level == selected_level:
+                    self.ParameterCombo.SelectedIndex = index
+                    break
+
+    def snapshot(self):
+        """État de l'étape 1 à restaurer après un retour de l'éditeur."""
+        self.ObjectsGrid.CommitEdit()
+        return {"category": self.category, "scope": self.ScopeCombo.SelectedItem,
+                "parameter_id": self.parameter_id, "level": self.level,
+                "enabled_keys": {row["Key"] for row in self.table.Rows if row["Enabled"]}}
 
     def ScopeChanged(self, sender, args):
         if self._ready:
@@ -152,6 +170,7 @@ class RenameSelectionWindow(forms.WPFWindow):
             if not self.selection:
                 self.SelectionMessage.Text = "Aucun type modifiable pour cette sélection."
                 return
+        self.return_state = self.snapshot()
         self.DialogResult = True
         self.Close()
 
@@ -167,6 +186,7 @@ class RenameEditorWindow(forms.WPFWindow):
 
     def __init__(self, selection):
         self.context = selection
+        self.return_to_selection = False
         self.elements = list(selection.selection)
         self.parameter_id = selection.parameter_id
         forms.WPFWindow.__init__(self, os.path.join(UI_DIR, "rename_editor.xaml"))
@@ -335,11 +355,23 @@ class RenameEditorWindow(forms.WPFWindow):
     def CloseWindow(self, sender, args):
         self.Close()
 
+    def BackToSelection(self, sender, args):
+        # L'aperçu n'écrit rien : fermer cette fenêtre ne valide aucun changement.
+        self.return_to_selection = True
+        self.Close()
+
 
 def launch_rename():
     if revit.doc is None or revit.doc.IsFamilyDocument or revit.doc.IsReadOnly:
         forms.alert("Ouvrez un projet Revit modifiable.", title="Renommage multiple")
         return
-    selection = RenameSelectionWindow()
-    if selection.ShowDialog():
-        RenameEditorWindow(selection).ShowDialog()
+    previous_state = None
+    while True:
+        selection = RenameSelectionWindow(previous_state)
+        if not selection.ShowDialog():
+            return
+        editor = RenameEditorWindow(selection)
+        editor.ShowDialog()
+        if not editor.return_to_selection:
+            return
+        previous_state = selection.return_state

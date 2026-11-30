@@ -67,6 +67,7 @@
       </Border>
     </Grid>
     <DockPanel Grid.Row="2" Margin="0,12,0,0" LastChildFill="False">
+      <Button Name="BackButton" Content="← Retour à l'étape 1" DockPanel.Dock="Left" Width="170" Height="34" Click="BackToSelection" Style="{DynamicResource TAASecondaryButton}"/>
       <Button Content="Fermer" DockPanel.Dock="Right" Width="95" Height="34" Margin="8,0,0,0" Click="CloseWindow" Style="{DynamicResource TAASecondaryButton}"/>
       <Button Name="ApplyButton" Content="Appliquer les modifications" DockPanel.Dock="Right" Width="220" Height="34" Click="ApplyChanges" Style="{DynamicResource TAAPrimaryButton}"/>
       <CheckBox Name="ConfirmCheck" DockPanel.Dock="Right" Content="Je confirme les valeurs" VerticalAlignment="Center" Margin="0,0,12,0"/>

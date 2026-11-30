@@ -130,6 +130,11 @@ identifiée dans `text_transform_engine.transform` : sortie anticipée sur valeu
 vide, même pour Ajouter. Correction : ajouter `BAT` dans un paramètre vide
 produit `BAT` sans séparateur ; Supprimer/Remplacer continuent à ignorer les
 valeurs vides. Tests ciblés ajoutés ; **recette Revit en attente**.
+
+**Navigation inverse du 30/11 :** ajout d'un bouton « Retour à l'étape 1 » dans
+le renommage. La fenêtre de sélection est reconstruite avec catégorie, périmètre,
+paramètre d'instance/type et coches initiales restaurés ; aucun aperçu non
+appliqué n'est écrit dans Revit. Test statique ajouté ; recette WPF en attente.
 Contrôles disponibles : 10 tests statiques WPF réussis en exécution directe,
 compilation Python et `git diff --check` réussis. `pytest` absent de
 l'environnement courant : pas de nouveau résultat de suite complète.

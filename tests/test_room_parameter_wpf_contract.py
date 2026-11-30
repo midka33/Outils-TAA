@@ -37,7 +37,8 @@ def test_two_stage_three_column_rename_contract():
     ast.parse(controller)
     ast.parse(service)
     assert "selection.ShowDialog()" in controller
-    assert "RenameEditorWindow(selection).ShowDialog()" in controller
+    assert "editor = RenameEditorWindow(selection)" in controller
+    assert "editor.ShowDialog()" in controller
     assert "DB.FamilyInstance" in service and "instance.Symbol" in service
     assert "transaction.RollBack()" in service
 
@@ -181,6 +182,22 @@ def test_type_parameters_are_listed_and_applied_once_per_unique_type():
     assert 'self.selection = collect_target_types(self.selection)' in controller
     assert 'if selection.level == "type":' in controller
     assert 'toutes ses' in controller and 'occurrences dans le projet' in controller
+
+
+def test_back_button_reopens_selection_with_saved_first_step_state():
+    xaml = ET.parse(PANEL / "ui" / "rename_editor.xaml").getroot()
+    back_button = next(element for element in xaml.iter()
+                       if element.get("Name") == "BackButton")
+    assert back_button.get("Click") == "BackToSelection"
+    source = (PANEL / "ui" / "text_rename_window.py").read_text(encoding="utf-8")
+    assert 'def __init__(self, previous_state=None):' in source
+    assert '"category": self.category, "scope": self.ScopeCombo.SelectedItem' in source
+    assert '"enabled_keys": {row["Key"] for row in self.table.Rows if row["Enabled"]}' in source
+    assert 'self.return_state = self.snapshot()' in source
+    assert 'self.return_to_selection = True' in source
+    assert 'while True:' in source
+    assert 'selection = RenameSelectionWindow(previous_state)' in source
+    assert 'previous_state = selection.return_state' in source
 
 
 def test_compact_revit_ribbon_stack_structure():

@@ -27,6 +27,7 @@ Le format suit les principes de *Keep a Changelog*.
 - Renommage multiple : correction de l'exception IronPython `Name` lors de la construction des libellés de portes/fenêtres ; lecture des noms via le descripteur `DB.Element.Name`.
 - Renommage multiple : paramètres `[Instance]` et `[Type]` affichés ensemble pour les six catégories de composants ; chaque type n'est traité qu'une fois, avec avertissement sur l'impact sur toutes ses occurrences.
 - Renommage multiple / Ajouter : initialisation des paramètres texte vides avec le texte fourni (sans séparateur initial ou final) ; suppression et remplacement des valeurs vides inchangés.
+- Renommage multiple : bouton « Retour à l'étape 1 » dans l'éditeur, permettant de reprendre la sélection avec catégorie, périmètre, paramètre et cases cochées conservés sans appliquer l'aperçu.
 - Tests statiques anti-régression et registre `docs/bugs/PARAMETRES.md` ; **971 tests hors Revit réussis**, recette Revit du correctif à effectuer.
 
 ### Branche `feature/room-parameter-tools` — 2026-11-23 (bêta non fusionnée)
