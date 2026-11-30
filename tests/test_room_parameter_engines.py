@@ -69,7 +69,16 @@ def test_replace_literal_all_occurrences_and_preserve_nonblank():
 def test_no_blank_write_and_no_partial_match():
     assert transform("BAT", "remove_start", "BAT") == "BAT"
     assert transform("BATIMENT", "remove_start", "BAT", "-") == "BATIMENT"
-    assert transform("", "add_start", "BAT") == ""
+    assert transform("", "add_start", "BAT") == "BAT"
+
+
+def test_add_initializes_empty_text_without_separator():
+    assert transform("", "add_start", "BAT", "-") == "BAT"
+    assert transform("", "add_end", "BAT", "-") == "BAT"
+    assert transform("", "add_end", "BAT", "-", True) == "BAT"
+    assert transform("   ", "add_end", "BAT", "-") == "BAT"
+    assert transform("", "remove_start", "BAT", "-") == ""
+    assert transform("", "replace", "BAT", "LOG") == ""
 
 
 def test_format_engine_explicit_tokens_and_literals():

@@ -123,6 +123,13 @@ de type convertit la sélection d'occurrences en `ElementType` uniques
 affichent un avertissement sur leur portée projet. Le champ « Niveau » reste
 supprimé. Pièces et notes textuelles inchangées. **Recette Revit nécessaire :**
 type partagé par plusieurs occurrences, format, validation/Undo et exclusions.
+
+**Retour Revit du 30/11 — Ajouter sur valeur vide :** aperçu montrant une seule
+modification `M01 → M01-BAT` et sept types avec paramètre vide ignorés. Cause
+identifiée dans `text_transform_engine.transform` : sortie anticipée sur valeur
+vide, même pour Ajouter. Correction : ajouter `BAT` dans un paramètre vide
+produit `BAT` sans séparateur ; Supprimer/Remplacer continuent à ignorer les
+valeurs vides. Tests ciblés ajoutés ; **recette Revit en attente**.
 Contrôles disponibles : 10 tests statiques WPF réussis en exécution directe,
 compilation Python et `git diff --check` réussis. `pytest` absent de
 l'environnement courant : pas de nouveau résultat de suite complète.

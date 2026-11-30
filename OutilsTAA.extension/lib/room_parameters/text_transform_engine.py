@@ -18,13 +18,15 @@ def _validate_literal(text, allow_blank=False):
 
 
 def transform(value, operation, affix, separator="", add_once=False):
-    """Ne modifie pas une valeur vide et ne crée jamais une valeur vide."""
+    """Permet l'ajout sur un champ vide, sans produire de valeur vide."""
     if operation not in OPERATIONS:
         raise ValueError("Opération inconnue.")
     _validate_literal(affix)
     _validate_literal(separator, allow_blank=True)
     if value is None or not value.strip():
-        return value
+        # Une initialisation de paramètre vide est une opération « Ajouter »
+        # légitime. Aucun séparateur n'est requis sans valeur de départ.
+        return affix if operation.startswith("add") else value
     if operation == "replace":
         # Ici « separator » représente le nouveau texte. Remplacement littéral
         # de toutes les occurrences, sans expression régulière.
