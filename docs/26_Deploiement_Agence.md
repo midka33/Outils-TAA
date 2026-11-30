@@ -4,6 +4,8 @@
 **Statut :** méthode effectivement utilisée dans l'agence, rapportée par l'utilisateur ; procédure de fiabilisation ci-dessous à appliquer/contrôler poste par poste.  
 **Périmètre :** Outils TAA, Revit 2025.4, pyRevit installé sur chaque poste.
 
+**Point de version (30/11/2026) :** le panneau **Paramètres** (Numéroter les pièces / Modifier le texte) est présent dans `main` depuis la PR #64 mais **absent du tag `v1.5.0`**. Pour l'essayer, utiliser une copie pilote de `main` avec Revit 2025.4 ; ne pas remplacer la copie serveur de production avant la recette complète, l'identification d'un commit validé et une décision explicite de déploiement. Guide : [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
+
 ## 1. Architecture retenue
 
 **Mode principal de déploiement dans l'agence :** une seule copie active du dossier de l'extension Outils TAA réside sur un serveur de fichiers accessible aux collaborateurs. Chaque ordinateur conserve sa propre installation de Revit et de pyRevit et référence, dans les chemins d'extensions pyRevit, l'emplacement réseau commun.
