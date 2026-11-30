@@ -6,6 +6,41 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+### Correctif bêta Paramètres — 2026-11-23
+
+- Corrigé le chargement IronPython de `System.Data` avant l'import de `DataTable` (erreur constatée sur les deux boutons dans Revit).
+- Présentation compacte du ruban avec `Commandes.stack` (deux boutons empilés, icône et libellé), conformément à la capture utilisateur.
+- Prévention du conflit de noms pyRevit lors du déplacement des boutons dans `Commandes.stack` : identifiants internes distincts ; vérification après redémarrage complet de Revit encore attendue.
+- Paramètres des pièces : défaut « N° Appartement », remplacement littéral de texte, champs WPF explicitement éditables et aperçu compact ; validation sous Revit encore nécessaire.
+- Paramètres des pièces : deux fenêtres WPF dédiées par commande, colonne de réglages densifiée et focus clavier initial explicite ; tests Revit à réaliser.
+- Renommage multiple WPF : sélection initiale des pièces/familles et des paramètres d'instance/type, puis éditeur en trois colonnes avec ajout, remplacement et formatage sous transaction.
+- Renommage multiple : séparation d'**Ajouter** et **Supprimer** pour quatre opérations indépendantes (Ajouter, Supprimer, Remplacer, Formater) ; aucune modification de la numérotation validée dans Revit.
+- Renommage multiple : afficher dans la liste et l'aperçu les valeurs du paramètre choisi à l'étape de sélection, tout en conservant les identifiants internes de ciblage.
+- Renommage multiple / Formater : liste des paramètres disponibles (texte, valeurs numériques et références lisibles) et insertion de jetons de paramètres Revit, avec résolution individuelle dans l'aperçu et protection contre les références manquantes.
+- Renommage multiple / Formater : insertion de noms de paramètres lisibles dans le champ de format, avec résolution interne par identifiant et distinction des homonymes.
+- Renommage multiple / Formater : sélecteur « Paramètre à insérer » déplacé au-dessus du champ FORMAT et suppression visuelle de la ligne « Non utilisé ».
+- Renommage multiple / Formater : préselection du paramètre cible de l'étape 1 et initialisation du format avec son nom lisible (repli `{valeur}` si indisponible).
+- Renommage multiple : sélection limitée à « Pièces » et « Textes ». Pour les annotations textuelles Revit, sélecteur de paramètre grisé et accès direct à l'éditeur, avec aperçu et écriture transactionnelle (attention aux mises en forme locales).
+- Renommage multiple : retrait du champ « Niveau », inutile avec les seules catégories Pièces et Textes.
+- Renommage multiple : ajout des fenêtres, sols, plafonds, toits, murs et portes en tant que catégories d'instances, avec choix d'un paramètre texte modifiable, aperçu et transaction contrôlée.
+- Renommage multiple : collecte des portes/fenêtres explicitement limitée aux `FamilyInstance` et aide au diagnostic lorsque le périmètre « Sélection actuelle » est vide.
+- Renommage multiple : correction de l'exception IronPython `Name` lors de la construction des libellés de portes/fenêtres ; lecture des noms via le descripteur `DB.Element.Name`.
+- Renommage multiple : paramètres `[Instance]` et `[Type]` affichés ensemble pour les six catégories de composants ; chaque type n'est traité qu'une fois, avec avertissement sur l'impact sur toutes ses occurrences.
+- Renommage multiple / Ajouter : initialisation des paramètres texte vides avec le texte fourni (sans séparateur initial ou final) ; suppression et remplacement des valeurs vides inchangés.
+- Renommage multiple : bouton « Retour à l'étape 1 » dans l'éditeur, permettant de reprendre la sélection avec catégorie, périmètre, paramètre et cases cochées conservés sans appliquer l'aperçu.
+- Tests statiques anti-régression et registre `docs/bugs/PARAMETRES.md` ; **971 tests hors Revit réussis**, recette Revit du correctif à effectuer.
+
+### Branche `feature/room-parameter-tools` — 2026-11-23 (bêta non fusionnée)
+
+- Ajout du panneau **Paramètres** avec deux boutons indépendants, **Numéroter les pièces** et **Modifier le texte**.
+- Fenêtre WPF unique à deux colonnes, prévisualisation avant/après, exclusions par ligne et confirmation intégrée, thème et icônes TAA.
+- Moteurs purs : séquences numériques/alphabétiques avec pas, transformations de texte, contrôle des collisions réévalué après exclusions.
+- Service Revit spécifique pour la collecte, les paramètres et l'écriture en transaction avec rollback ; pièces groupées exclues en V1 et numéro natif protégé.
+- Préférences locales via `JsonSettingsStore`, logger TAA et rapport synthétique intégré.
+- **969 tests automatisés réussis hors Revit** au commit local `130ce71` ; 87 avertissements non bloquants.
+- **Non testé sous Revit 2025.4 / pyRevit 5.x** : sélection par clic et retour WPF modal, interface, droits d'écriture en maquette réelle et performances restent à valider.
+
+
 ## [1.5.0] — 2026-11-17 — Dossiers automatiques, collaboration et version de la suite
 
 **Tag `v1.5.0` confirmé** sur `b14ec914cc27e47c13561c54a1f9a841cb07ff10` (17 novembre 2026). La CI de préparation a réussi : 945 tests, ZIP de 214 entrées et SHA-256 vérifiés. Le contrôle indépendant des six actifs GitHub Releases reste à effectuer.

@@ -1,5 +1,173 @@
 # Outils TAA — État de reprise du développement
 
+## Nouveau chantier indépendant — Paramètres des pièces (23/11/2026)
+
+**Retour de premier essai Revit (23/11) :** les deux boutons échouent à l'import
+`System.Data.DataTable` sous IronPython (`ImportError: No module named Data`).
+Correctif local : chargement explicite de l'assembly avant import ; boutons
+déplacés dans `Commandes.stack` pour l'affichage compact demandé. Recette des
+deux commandes et contrôle visuel du ruban **à refaire après publication**.
+Registre : `docs/bugs/PARAMETRES.md`.
+
+**Retour de Reload du 23/11 :** pyRevit ignore `Commandes.stack` avec
+`The name already exists:Numeroter` ; anciens boutons encore visibles.
+Correction locale : commandes renommées en interne pour éviter la collision
+avec la session précédente. **Test après fermeture complète et réouverture
+de Revit toujours en attente ; aucune validation visuelle acquise.**
+Suite de non-régression locale : **971 tests réussis, 87 avertissements**.
+
+**Deuxième retour Revit du 23/11 :** ruban compact confirmé après redémarrage.
+Nouvelle itération locale : destination par défaut « N° Appartement », opération
+texte « Remplacer », attributs explicites des zones de saisie et lignes d'aperçu
+compactes. Le grisé des pièces déjà cliquées dans la vue Revit reste à concevoir
+et à valider. Pas de validation clavier WPF après changement.
+Tests de cette itération : **973 réussis, 87 avertissements** hors Revit.
+
+**Troisième retour UI du 23/11 :** l'utilisateur demande désormais deux fenêtres
+distinctes et confirme que les champs de numérotation restent non saisissables.
+Deux XAML spécifiques créés, contrôleur métier partagé, réglages gauche
+resserrés, tentative de correction du focus clavier. À confirmer dans Revit.
+Suite automatisée après cette refonte : **973 tests réussis, 87 avertissements**.
+
+**Décision suivante du 23/11 — Renommage multiple :** deux étapes WPF, dont
+la deuxième comporte trois colonnes. Sélection pièces/familles puis choix
+instance/type pour les familles. Ajout d'un service Revit de renommage générique
+et d'un moteur de formatage littéral restreint. Recette Revit en attente ;
+types de familles et saisie clavier restent des points sensibles.
+Après cette étape : **975 tests automatisés réussis, 87 avertissements**.
+
+**Retour Revit du 23/11 :** l'utilisateur confirme que la fenêtre **Numéroter
+les pièces** est bonne ; la conserver intacte. Dans le renommage, la catégorie
+mixte Ajouter/Supprimer est scindée en **quatre opérations de premier niveau** :
+Ajouter, Supprimer, Remplacer, Formater. Recette des nouvelles options WPF à faire.
+Suite de non-régression : **976 tests réussis, 87 avertissements** hors Revit.
+
+**Retour utilisateur du 26/11 :** fonctionnement du renommage confirmé.
+Amélioration UI demandée : remplacer l'affichage « Élément » par la valeur
+du paramètre choisi à l'étape 1 dans la liste et l'aperçu du renommage.
+Identifiants `UniqueId` préservés pour la sélection et l'écriture ; recette
+de ce nouvel affichage encore à effectuer dans Revit.
+
+**Demande du 26/11 — mode Formater :** ajout d'une liste des paramètres lisibles
+disponibles sur les éléments sélectionnés et insertion de jetons liés aux ID
+Revit (`{param_...}`). Résolution des valeurs par élément lors de l'aperçu,
+sans modifier le paramètre cible ; recette WPF/Revit attendue.
+Contrôles : 11 contrats WPF en exécution directe et formatage pur validés,
+compilation Python réussie. `pytest` absent : suite complète non relancée.
+
+**Correction ergonomique du 26/11 :** le champ FORMAT doit montrer le nom des
+paramètres et non leur ID. Alias affichés `{Nom du paramètre}` résolus à partir
+des identifiants internes ; doublons homonymes suffixés `(2)`, `(3)` pour éviter
+les choix implicites. Recette Revit attendue.
+Contrôles : 11 contrats WPF et essais ciblés d'alias réussis ; compilation
+Python réussie. Suite complète indisponible (absence de `pytest`).
+
+**Ajustement UI du 26/11 — Formater :** le sélecteur « Paramètre à insérer »
+est désormais placé avant le champ FORMAT ; la ligne désactivée « Non utilisé »
+est masquée dans ce mode. Les champs nécessaires aux autres opérations restent
+visibles. Contrat statique ajouté ; validation visuelle dans Revit en attente.
+
+**Valeur initiale du format (26/11) :** le paramètre de destination choisi à
+l'étape 1 est présélectionné dans « Paramètre à insérer » et inséré par défaut
+dans FORMAT sous son nom lisible ; repli sur `{valeur}` si absent des sources
+lisibles. Recette dans Revit toujours nécessaire.
+
+**Validation utilisateur du 26/11 :** le format par défaut affichant le
+paramètre choisi à l'étape 1 fonctionne dans Revit.
+
+**Nouvelle évolution — catégories de renommage (26/11) :** seules les catégories
+« Pièces » et « Textes » sont proposées dans le premier écran. Les textes sont
+des annotations `DB.TextNote` : choix de paramètre grisé, passage à l'étape 2
+sans ce choix, aperçu avant/après et transaction atomique. Pour les annotations,
+l'écriture passe par `TextNote.Text` ; la mise en forme locale peut être affectée,
+ce qui est signalé dans l'interface. Fonctionnalités de familles retirées du
+sélecteur à la demande de l'utilisateur (code de service conservé). **Recette
+Revit nécessaire**, notamment annotations multi-lignes/formatées, sélection
+actuelle et vue active ; la numérotation n'a pas été modifiée.
+
+**Simplification de l'étape 1 (26/11) :** le champ « Niveau » a été retiré
+de l'interface et du contrôleur : le renommage fonctionne directement sur les
+instances ou les annotations textuelles. Validation WPF/Revit en attente.
+
+**Extension des catégories (26/11) :** ajout de « Fenêtres », « Sols »,
+« Plafonds », « Toits », « Murs » et « Portes » à la sélection de renommage,
+en complément de « Pièces » et « Textes ». Collecte par `BuiltInCategory`
+dans le périmètre choisi, exclusion des types et éléments groupés ; édition
+des paramètres texte d'instance uniquement. Les notes textuelles gardent leur
+édition directe. Tests de contrat ajoutés ; **recette dans Revit requise**
+pour chaque catégorie et pour les paramètres propres aux familles.
+
+**Retour utilisateur — portes/fenêtres vides (26/11) :** correction ciblée de
+la collecte avec `DB.FamilyInstance` pour ces deux catégories et message
+explicite lorsque le périmètre « Sélection actuelle » n'en contient pas.
+Cause exacte du retour non démontrée faute de trace d'exécution Revit ; recette
+sur sélection courante, vue active et projet entier toujours nécessaire.
+
+**Diagnostic confirmé par captures Revit (26/11) :** « Collecte impossible :
+Name » pour Fenêtres et Portes sur « Vue active ». Ce message désigne une
+exception lors de la construction des libellés (accès direct à `Symbol.Name`),
+pas une collecte nécessairement vide. Correctif : lecture des noms par
+`DB.Element.Name.GetValue` et repli sur l'identifiant. Test de contrat ajouté ;
+recette Revit requise.
+
+**Validation Revit du 26/11 :** l'utilisateur confirme « ça marche, c'est
+tout bon » après correction des noms de portes/fenêtres. Cette validation
+porte sur les listes de ces catégories, pas encore sur l'écriture des paramètres
+de type.
+
+**Extension Instance/Type (26/11) :** pour fenêtres, portes, sols, plafonds,
+toits et murs, la liste de l'étape 1 présente désormais `[Instance]` et
+`[Type]` devant chaque paramètre texte modifiable. Le choix d'un paramètre
+de type convertit la sélection d'occurrences en `ElementType` uniques
+(`UniqueId`) ; l'aperçu et la transaction opèrent ensuite sur ces types et
+affichent un avertissement sur leur portée projet. Le champ « Niveau » reste
+supprimé. Pièces et notes textuelles inchangées. **Recette Revit nécessaire :**
+type partagé par plusieurs occurrences, format, validation/Undo et exclusions.
+
+**Retour Revit du 30/11 — Ajouter sur valeur vide :** aperçu montrant une seule
+modification `M01 → M01-BAT` et sept types avec paramètre vide ignorés. Cause
+identifiée dans `text_transform_engine.transform` : sortie anticipée sur valeur
+vide, même pour Ajouter. Correction : ajouter `BAT` dans un paramètre vide
+produit `BAT` sans séparateur ; Supprimer/Remplacer continuent à ignorer les
+valeurs vides. Tests ciblés ajoutés ; **recette Revit en attente**.
+
+**Navigation inverse du 30/11 :** ajout d'un bouton « Retour à l'étape 1 » dans
+le renommage. La fenêtre de sélection est reconstruite avec catégorie, périmètre,
+paramètre d'instance/type et coches initiales restaurés ; aucun aperçu non
+appliqué n'est écrit dans Revit. Test statique ajouté.
+**Validation utilisateur du 30/11 :** « parfait ça fonctionne, je pense que
+l'on peut valider ce commit ». Le comportement du bouton de retour est donc
+**validé fonctionnellement dans Revit par l'utilisateur** pour le parcours
+essayé, sur le commit distant `4d8fd51d9a46c8688c50de64683bb605fab92b83`.
+Cela ne constitue pas une validation exhaustive de toutes les catégories,
+des variantes d'instance/type ou des cas limites ; aucune fusion sur `main`.
+Contrôles disponibles : 10 tests statiques WPF réussis en exécution directe,
+compilation Python et `git diff --check` réussis. `pytest` absent de
+l'environnement courant : pas de nouveau résultat de suite complète.
+
+Branche locale `feature/room-parameter-tools`, issue de `main` au commit
+`149df13bb818f44fa7c17aca6973bf3e47eaa69f` (v1.5.0).
+Décision utilisateur : nouveau panneau **Paramètres** avec deux boutons
+indépendants **Numéroter** et **Modifier texte** ; préserver **Calculs des pièces**.
+Moteurs métier purs créés (`lib/room_parameters`) et **20 tests ciblés réussis**
+hors Revit ; **965 tests de la suite complète réussis** (87 avertissements).
+Documentation : `docs/29_Parametres_Pieces.md`.
+**Point d'arrêt demandé : conception des interfaces WPF** — présenter trois
+approches, recueillir le choix avant d'implémenter le XAML.
+**Suite du 23/11 :** utilisateur a choisi la proposition 3 et demandé une seule
+fenêtre sans parcours en plusieurs fenêtres. Première implémentation des deux
+boutons et d'un XAML commun avec prévisualisation et confirmation intégrées.
+Le raccordement Revit/WPF reste **non testé en condition réelle** ; première
+suite de raccordement : **968 tests hors Revit réussis**.
+
+**Audit de conformité du 23/11 :** charte WPF commune raccordée,
+services Revit séparés du code-behind, icônes ajoutées, préférences locales,
+logs et résumé d'exécution intégrés ; contrôle de doublons réévalué après
+exclusions. Suite complète : **969 tests automatisés réussis** ; aucune
+recette dans Revit. Détails et limites : `docs/29_Parametres_Pieces.md`.
+`main` inchangée ; branche non fusionnée.
+
+
 **Mise à jour initiale :** 2026-11-05  
 **Cible :** Autodesk Revit 2025.4 / pyRevit 5.x  
 **Dépôt :** `midka33/Outils-TAA`  
