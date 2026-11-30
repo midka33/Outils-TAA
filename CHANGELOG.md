@@ -6,6 +6,10 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+### Validation utilisateur Paramètres — 2026-11-30
+
+- L'utilisateur confirme avoir testé et validé l'ensemble des scénarios Revit de **Numéroter les pièces** et **Modifier le texte**, y compris les points précédemment ouverts dans la recette. Attestation fonctionnelle enregistrée ; aucune nouvelle exécution automatique n'est déduite de cette confirmation.
+
 ### Consolidation Paramètres — 2026-11-30
 
 - Les commandes **Numéroter les pièces** et **Modifier le texte** sont intégrées dans `main` via la PR #64 ; elles ne faisaient pas partie du tag `v1.5.0` antérieur.

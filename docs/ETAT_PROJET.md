@@ -6,9 +6,9 @@ Le panneau **Paramètres** et ses **deux commandes** (Numéroter les pièces ; M
 
 **Architecture actuelle :** numérotation dans sa propre fenêtre WPF ; renommage en deux étapes (sélection puis éditeur à trois colonnes), catégories Pièces/Textes/Fenêtres/Sols/Plafonds/Toits/Murs/Portes, paramètres d'instance/type lorsqu'applicables, opérations Ajouter/Supprimer/Remplacer/Formater, aperçu et validation. Référence : [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
 
-**Validations Revit rapportées :** numérotation jugée bonne, renommage fonctionnel, portes/fenêtres collectées, format initial et navigation Retour confirmés. **Non confirmé :** recette exhaustive des types, valeurs vides, collisions, groupes, annotations mises en forme, rollback et non-régression intermodules. Les comptages de tests enregistrés dans les journaux ci-dessous se rapportent à des révisions antérieures et ne constituent pas une validation automatique du dernier `main`.
+**Validation Revit confirmée par déclaration utilisateur le 30/11/2026 :** après la liste explicite des scénarios restants, l'utilisateur répond « validé les tous car ils ont tous été testé ». Les **deux commandes et l'ensemble de cette recette fonctionnelle** sont donc enregistrés comme validés par l'utilisateur, y compris types, valeurs vides, collisions, groupes, annotations, rollback et non-régression. Il s'agit d'une **attestation utilisateur**, sans rapports cas par cas joints ni nouveau résultat CI ; les comptages historiques ci-dessous concernent des révisions antérieures.
 
-**Prochaine étape :** campagne de recette Revit sur copie RVT, puis préparation éventuelle d'une release postérieure à `v1.5.0` ; ne pas déployer `main` en agence comme release stable sans ces contrôles.
+**Prochaine étape :** contrôler la CI et les artefacts sur le commit candidat, puis préparer une éventuelle release postérieure à `v1.5.0`. Le déploiement agence reste une décision indépendante de la recette fonctionnelle.
 
 ---
 

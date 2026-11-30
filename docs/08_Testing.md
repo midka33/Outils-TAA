@@ -15,7 +15,7 @@ python -m pytest tests/test_room_parameter_engines.py tests/test_room_parameter_
 - **Sécurité :** visibilité des instances affectées par un même type, groupes, éléments liés ou non modifiables, collisions, changement de valeur entre aperçu et application, annulation et rollback, préservation des mises en forme locales des notes.
 - **Non-régression :** démarrage des deux outils après redémarrage de Revit, Calculs des pièces, Export et Plans de vente.
 
-Noter les résultats par cas et par commit dans `docs/ETAT_PROJET.md` / `docs/29_Parametres_Pieces.md`. Les seules validations Revit déjà remontées portent sur certains parcours UI ; **aucune recette intégrale n'est acquise**.
+**Statut au 30/11/2026 :** l'utilisateur déclare avoir **testé et validé l'ensemble de ces cas sous Revit** pour les deux commandes. Recette fonctionnelle enregistrée comme validée sur attestation utilisateur ; l'absence de matrice de tests signée ou de journaux individuels est signalée. Cette déclaration ne remplace ni une nouvelle exécution automatisée ni la vérification des artefacts d'une future release. Références : `docs/ETAT_PROJET.md` et `docs/29_Parametres_Pieces.md`.
 
 **Version :** 1.1  
 **Statut :** Référence  

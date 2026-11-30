@@ -5,9 +5,8 @@
 - [x] Panneau pyRevit dédié avec deux boutons indépendants : **Numéroter les pièces** et **Modifier le texte** ; code fusionné dans `main` (PR #64).
 - [x] Numérotation : fenêtre WPF autonome, aperçu avant/après, paramètre « N° Appartement » par défaut et confirmation d'application.
 - [x] Renommage : sélection des objets et du paramètre puis interface à trois colonnes ; **Ajouter, Supprimer, Remplacer, Formater**, paramètres d'instance et de type selon catégorie, insertion de paramètres lisibles dans le format et retour à l'étape 1.
-- [x] Validations utilisateur Revit ciblées : fenêtre Numéroter, fonctionnement du renommage, collecte portes/fenêtres, format initial et bouton Retour.
-- [ ] Recette complète dans Revit 2025.4 sur une copie de RVT : paramètres de type partagés, valeurs vides, lecture seule, groupes, annotations mises en forme, collisions et rollback ; non-régression Calculs/Export.
-- [ ] Préparer une **nouvelle release** après recette : le tag `v1.5.0` ne contient pas ces commandes.
+- [x] **Validation utilisateur globale du 30/11/2026 :** l'utilisateur indique avoir testé et validé tous les scénarios de la recette Revit des deux commandes, y compris paramètres de type partagés, valeurs vides, lecture seule, groupes, annotations, collisions, rollback et non-régression. Attestation déclarative, sans matrice de résultats ni journal de tests joints.
+- [ ] Préparer une **nouvelle release** avec contrôle de CI/artefacts : le tag `v1.5.0` ne contient pas ces commandes.
 
 Guide et matrice des validations : [`docs/29_Parametres_Pieces.md`](docs/29_Parametres_Pieces.md).
 

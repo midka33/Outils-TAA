@@ -8,8 +8,8 @@
 
 | Commande | Parcours utilisateur | État |
 | --- | --- | --- |
-| **Numéroter les pièces** | Une fenêtre WPF : destination (par défaut « N° Appartement »), type de séquence, valeur initiale, pas, périmètre/sélection, aperçu avant/après, confirmation et application. | Fenêtre jugée bonne par l'utilisateur en Revit ; tous les scénarios métier ne sont pas attestés. |
-| **Modifier le texte** | **Étape 1 :** choisir catégorie, périmètre (sélection actuelle, vue active, projet entier), éléments et paramètre cible. **Étape 2 :** trois colonnes (valeurs des éléments, opération, aperçu avant/après), sélection individuelle, confirmation et application ; bouton **Retour** vers l'étape 1. | Fonctionnement du renommage et plusieurs corrections confirmé dans Revit ; recette complète restante. |
+| **Numéroter les pièces** | Une fenêtre WPF : destination (par défaut « N° Appartement »), type de séquence, valeur initiale, pas, périmètre/sélection, aperçu avant/après, confirmation et application. | **Validé dans Revit selon déclaration utilisateur du 30/11/2026.** |
+| **Modifier le texte** | **Étape 1 :** choisir catégorie, périmètre (sélection actuelle, vue active, projet entier), éléments et paramètre cible. **Étape 2 :** trois colonnes (valeurs des éléments, opération, aperçu avant/après), sélection individuelle, confirmation et application ; bouton **Retour** vers l'étape 1. | **Validé dans Revit selon déclaration utilisateur du 30/11/2026.** |
 
 ### Choix des objets et des paramètres
 
@@ -36,7 +36,7 @@ La liste des modifications est recalculée avant application ; la case de confir
 - Adaptateurs Revit : `services/room_parameter_edit_service.py` et `services/text_rename_service.py` ; logique pure : `OutilsTAA.extension/lib/room_parameters/`.
 - Tests ciblés : `tests/test_room_parameter_engines.py` et `tests/test_room_parameter_wpf_contract.py`. Les résultats historiques ci-dessous sont attachés à leurs itérations ; ils **ne prouvent pas** un passage de la suite complète sur le commit actuel.
 
-**Confirmé par l'utilisateur dans Revit :** fenêtre de numérotation satisfaisante, renommage fonctionnel, retour vers le choix des éléments, collecte des portes/fenêtres corrigée, affichage du format initial lié au paramètre choisi. **À tester explicitement :** écriture de valeurs vides et de types, partage des paramètres de type, collisions, paramètres en lecture seule, groupes, annotations riches, transactions/rollback et non-régression des autres panneaux. Aucun essai Revit non rapporté n'est présenté comme validé.
+**Validation utilisateur du 30/11/2026 :** « validé les tous car ils ont tous été testé ». Cette confirmation couvre l'ensemble des scénarios de recette précédemment listés : saisie et numérotation, renommage et catégories, valeurs vides, paramètres d'instance/type partagés, lecture seule, groupes, annotations, collisions, transactions/rollback et non-régression. **Statut : recette fonctionnelle Revit validée par déclaration utilisateur pour les deux commandes.** Aucun fichier de résultats détaillés, captures supplémentaires ou journal de chaque cas n'a été fourni ; ne pas présenter cette déclaration comme un test automatisé exécuté ou comme une preuve indépendante de chaque comportement. Le contrôle CI sur un éventuel futur tag de release demeure une étape distincte.
 
 ### Récupération de la version intégrée (Bash)
 

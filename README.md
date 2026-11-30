@@ -15,7 +15,7 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 |---|---|
 | **Export** | **v1.5.0** — dossiers automatiques réversibles, configuration collaborative par central et publication PDF/DWG ; partie fonctionnelle validée dans Revit 2025.4 |
 | **Calculs des pièces** | Sommes par groupes et variantes avec revue WPF, protections de l'alignement des paramètres Revit ; cas complexes à vérifier sur copie de maquette |
-| **Paramètres** | **Intégré à `main` (PR #64)** — deux commandes autonomes : **Numéroter les pièces** (fenêtre WPF dédiée) et **Modifier le texte** (sélection puis éditeur WPF en trois colonnes). Aperçu avant/après et confirmation avant écriture. Fonctionnement confirmé par l'utilisateur sur plusieurs parcours Revit ; recette exhaustive restante. **Absent du tag v1.5.0.** [Guide et état des validations](docs/29_Parametres_Pieces.md) |
+| **Paramètres** | **Intégré à `main` (PR #64)** — deux commandes autonomes : **Numéroter les pièces** (fenêtre WPF dédiée) et **Modifier le texte** (sélection puis éditeur WPF en trois colonnes). Aperçu avant/après et confirmation avant écriture. **Recette fonctionnelle Revit déclarée intégralement validée par l'utilisateur le 30/11/2026** ; aucun nouveau passage automatisé n'est attesté par cette déclaration. **Absent du tag v1.5.0.** [Guide et état des validations](docs/29_Parametres_Pieces.md) |
 | **Plans de vente** | V1.1 fichiers liés — livrée avec Outils TAA v1.3.0 |
 | **Carnets de menuiseries extérieures** | 🧩 Préparation — production automatisée des carnets de mise en page des menuiseries extérieures |
 | **Plans de repérage** | 🧩 Préparation — génération automatisée des plans de repérage et de leurs mises en page |
