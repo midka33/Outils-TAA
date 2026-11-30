@@ -134,7 +134,13 @@ valeurs vides. Tests ciblés ajoutés ; **recette Revit en attente**.
 **Navigation inverse du 30/11 :** ajout d'un bouton « Retour à l'étape 1 » dans
 le renommage. La fenêtre de sélection est reconstruite avec catégorie, périmètre,
 paramètre d'instance/type et coches initiales restaurés ; aucun aperçu non
-appliqué n'est écrit dans Revit. Test statique ajouté ; recette WPF en attente.
+appliqué n'est écrit dans Revit. Test statique ajouté.
+**Validation utilisateur du 30/11 :** « parfait ça fonctionne, je pense que
+l'on peut valider ce commit ». Le comportement du bouton de retour est donc
+**validé fonctionnellement dans Revit par l'utilisateur** pour le parcours
+essayé, sur le commit distant `4d8fd51d9a46c8688c50de64683bb605fab92b83`.
+Cela ne constitue pas une validation exhaustive de toutes les catégories,
+des variantes d'instance/type ou des cas limites ; aucune fusion sur `main`.
 Contrôles disponibles : 10 tests statiques WPF réussis en exécution directe,
 compilation Python et `git diff --check` réussis. `pytest` absent de
 l'environnement courant : pas de nouveau résultat de suite complète.
