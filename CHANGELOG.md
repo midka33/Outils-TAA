@@ -6,6 +6,13 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+### Ergonomie Export — 2026-12-04 (PR #68)
+
+- Arborescence compacte (22 DIP), badges PDF/DWG alignés, compteurs de feuilles et noms longs accessibles au survol.
+- Surlignage facultatif en bleu des feuilles de la dernière révision non émise ; explorateur Revit masqué à l'ouverture.
+- Indicateurs de glisser-déposer restaurés sans modifier la hauteur des lignes (BUG-EXPORT-069).
+- Recette utilisateur Revit 2025.4 : 12 contrôles initiaux et 5 contrôles complémentaires réussis ; intégration dans main autorisée, sans nouvelle release.
+
 ### Correctif Export — 2026-12-04
 
 - Les sous-dossiers automatiques conservent leurs surcharges PDF/DWG, options, destination et nommage sans figer les feuilles (BUG-EXPORT-068). Le retour à l'héritage et les conversions restent explicites. Recette Revit DYN-21 à DYN-24 confirmée réussie par l'utilisateur le 4 décembre 2026 (PR #67).
