@@ -2008,3 +2008,27 @@ Les autres paramètres restent hérités. « Revenir à l'héritage » efface un
 les surcharges de ce groupe. Les feuilles restent recalculées depuis Revit avant
 aperçu et publication, sans conversion en dossier manuel. Un preset DWG supprimé
 continue à produire une erreur explicite, jamais un remplacement silencieux.
+
+
+## Export — arborescence compacte et révision active (4 décembre 2026)
+
+Branche `feature/export-compact-tree-revisions`, base main `1420cb5fe3acfb9e6a920c2c81f469df37dc8b1a`.
+L'arbre conserve les tags et la sélection existants. Lignes de 22 unités WPF,
+indentation de 16, noms tronqués avec infobulle, pictogramme 16, badges PDF/DWG
+à droite dans deux emplacements fixes, compteur récursif des références de
+feuilles par dossier (une feuille présente dans deux dossiers compte deux fois).
+Le panneau Mises en page Revit est fermé à chaque ouverture ; seule sa largeur
+est mémorisée. Le bouton Feuilles reste disponible.
+La case « Dernière révision en bleu » (désactivée au lancement, session locale)
+identifie la dernière révision non émise dans l'ordre de séquence du projet,
+par Revision.GetAllRevisionIds et ViewSheet.GetAllRevisionIds. Aucune coloration
+si aucune révision non émise ; aucune modification des feuilles, du JSON
+collaboratif, du périmètre ni des moteurs de publication. Cache des identifiants
+calculé à l'activation et au rafraîchissement, pas à chaque clic.
+Recette Revit : 100/125 % et fenêtre réduite, badges PDF seul/DWG seul/deux/aucun,
+nom long, arbre profond, sélection Ctrl/Maj, glisser-déposer avant/après/dedans,
+révision non émise avec nuage ou ajout manuel, plusieurs révisions ouvertes,
+aucune révision active, désactivation, actualisation, fermeture/réouverture,
+explorateur et largeur, conservation des surcharges PR #67 et aperçu/publication.
+État : implémentation candidate, PR Draft à ouvrir ; tests automatiques à
+exécuter en CI (clone local inaccessible), recette Revit non réalisée.
