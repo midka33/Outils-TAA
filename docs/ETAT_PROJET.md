@@ -733,3 +733,27 @@ L'utilisateur confirme que les feuilles se mettent bien à jour ; ne pas ouvrir 
 **Tag GitHub :** `v1.5.0` créé et vérifié sur **le même SHA `b14ec914cc27e47c13561c54a1f9a841cb07ff10`** (comparaison avec main : identique). Le workflow publie automatiquement la release GitHub sur main uniquement après sa propre validation. **Limite de vérification de cette session :** l'outil connecté confirme le tag et le manifeste, mais ne permet pas de lister directement les six actifs de la page de release ; ne pas inventer leur contrôle indépendant. Confirmer le ZIP, le CMD, `SHA256SUMS.txt` et les trois tutoriels sur https://github.com/midka33/Outils-TAA/releases/tag/v1.5.0 avant déploiement de masse.
 
 **Recettes restant à effectuer :** test de l'installateur CMD sur un poste Windows, deux postes concurrents en stockage SMB collaboratif, cas complexes de groupes Revit. Aucune suppression des anciennes releases ou des branches métiers.
+
+## Export — surcharges des sous-dossiers automatiques (4 décembre 2026)
+
+**Branche :** `fix/export-dynamic-group-settings` ; base main
+`1ad7502443b2bc098b07e848d45e89de008a605c`. Correctif destiné à une PR en
+brouillon, sans fusion ni nouvelle release.
+**Constat utilisateur :** les réglages de PRO sont conservés, mais ceux de
+04 ELEVATIONS reviennent à l'héritage ; le preset DWG affiché PDV_Repérage
+diffère de Couleur vraie utilisé par l'export.
+**Implémentation :** BUG-EXPORT-068, surcharges indépendantes par ID de groupe
+dans la source du parent, restauration au recalcul, passage par la mutation
+collaborative, conservation au gel et retour volontaire à l'héritage.
+Aucune modification de la règle de calcul des feuilles ni de l'API native DWG.
+Documentation Export, dossiers dynamiques, registre et changelog actualisés.
+**PR #67 :** https://github.com/midka33/Outils-TAA/pull/67 — ouverte en
+brouillon, non fusionnée.
+**CI vérifiée sur le commit de code `379c51245693419b3fbfa7e06b4e5186ceb1bcfb` :**
+564 tests hors Revit réussis (run 47308139579), 89 tests du workflow
+collaboratif réussis (run 47308139482), 3 contrats ruban réussis
+(run 47308139535) ; archive source contrôlée. Ces suites peuvent se recouper.
+Pas de clone local ni de Revit disponible.
+**Recette Revit utilisateur — 4 décembre 2026 :** confirmation explicite de la réussite des quatre scénarios DYN-21 à DYN-24 de la PR #67. Cela valide les surcharges locales, leur persistance après actualisation et réouverture, la publication DWG avec le preset choisi, le retour à l'héritage, les conversions et le scénario collaboratif ciblé. Attestation déclarative de l'utilisateur, sans journal ni capture joints ; ne vaut pas validation de toute la campagne COLLAB-01 à COLLAB-11.
+**CI complémentaire :** les trois workflows Export sont verts sur `0ea6f9e56c9ad7b664fac1f78269f6fa2fb4f393` (runs 47308272909, 47308272953, 47308272968). Aucun changement de code depuis le commit de correction.
+**Prochaine action :** revue finale puis fusion dans `main` après accord utilisateur et contrôle CI de la tête finale. Aucune nouvelle release à ce stade. Ne pas mélanger anciennes et nouvelles versions sur un JSON partagé.

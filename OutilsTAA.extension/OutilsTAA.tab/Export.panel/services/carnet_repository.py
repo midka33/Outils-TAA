@@ -314,6 +314,41 @@ class CarnetRepository(object):
 
         return self._mutate(mutation)
 
+    def save_dynamic_group_settings(self, group, settings):
+        """Enregistre seulement les surcharges du groupe, jamais ses feuilles."""
+        from dynamic_sheet_groups import group_identifier
+        if not getattr(group, "dynamic_virtual", False):
+            raise ValueError("Le sous-dossier sélectionné n'est pas automatique.")
+        parent_id = str(group.folder_id)
+        group_id = group_identifier(parent_id, group.dynamic_group_key)
+        if str(group.id) != group_id:
+            raise ValueError("Identifiant de sous-dossier automatique incohérent.")
+        overrides = dict((field, getattr(settings, field))
+                         for field in PublicationSettings.ACTIVE_FIELDS
+                         if getattr(settings, field) is not None)
+
+        def mutation(data):
+            sets = data.get("sets", [])
+            parent = next((item for item in sets
+                           if str(item.get("id")) == parent_id), None)
+            source = (parent or {}).get("source") or {}
+            if (source.get("mode") != PublicationSource.DYNAMIC
+                    or not source.get("group_parameter")):
+                raise ValueError("Le dossier parent a changé. Actualisez Export.")
+            if (group_id in (source.get("frozen_group_ids") or [])
+                    or any(str(item.get("id")) == group_id for item in sets)):
+                raise ValueError("Ce sous-dossier a été figé. Actualisez Export.")
+            values = dict(source.get("group_settings") or {})
+            previous = values.get(group_id)
+            if overrides:
+                values[group_id] = overrides
+            else:
+                values.pop(group_id, None)
+            source["group_settings"] = values
+            return previous != (overrides or None), values
+
+        return self._mutate(mutation)
+
     def unfreeze_dynamic_group(self, parent_id, group_id):
         """Réactive un seul groupe figé : retrait de la copie manuelle et
         de son exclusion en une seule mutation du JSON collaboratif.
@@ -364,6 +399,8 @@ class CarnetRepository(object):
                             if str(item.get("id")) != group_id]
             source["frozen_group_ids"] = [
                 value for value in frozen_ids if value != group_id]
+            # Le retour automatique abandonne les réglages du dossier manuel.
+            (source.get("group_settings") or {}).pop(group_id, None)
             self._normalize_tree_order(data)
             return True, True
 
@@ -407,6 +444,8 @@ class CarnetRepository(object):
             snapshot = self._to_dict(group)
             frozen.append(expected_id)
             source["frozen_group_ids"] = frozen
+            # Les réglages locaux sont désormais portés par le snapshot manuel.
+            (source.get("group_settings") or {}).pop(expected_id, None)
             root["source"] = source
             sets.append(snapshot)
             self._normalize_tree_order(data)
@@ -1093,6 +1132,7 @@ class CarnetRepository(object):
                 "group_parameter": getattr(publication_set.source, "group_parameter", None),
                 "frozen_group_ids": list(
                     getattr(publication_set.source, "frozen_group_ids", None) or []),
+                "group_settings": getattr(publication_set.source, "group_settings", None) or {},
             },
             "items": [{
                 "unique_id": item.unique_id,
@@ -1113,6 +1153,7 @@ class CarnetRepository(object):
             source_data.get("parameter_value"),
             source_data.get("group_parameter"),
             source_data.get("frozen_group_ids"),
+            source_data.get("group_settings"),
         )
         items = [
             PublicationItem(

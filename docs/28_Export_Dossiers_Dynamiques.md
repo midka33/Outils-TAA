@@ -157,3 +157,28 @@ Ne pas présenter le mode 1 comme une synchronisation exacte de l'organisation a
 **Recette Revit confirmée par l'utilisateur :** les tests DYN-17 à DYN-20 de retour individuel au mode automatique sont tous réussis. Les cinq vérifications antérieures de gel individuel avaient également été confirmées. Cela couvre : recalcul des feuilles et changement d'icône, absence de doublon après actualisation et réouverture, conservation des autres groupes, confirmation avant remplacement du contenu manuel et refus lorsque des descendants empêchent la conversion.
 
 **Tests CI :** 500 tests Export réussis, configuration collaborative et ruban verts sur `b4f115165600403ed7d6df55e4a32ea9299796fa`. Le nouveau changement dans ce commit de suivi est documentaire uniquement. **Décision :** la fonctionnalité peut être fusionnée à `main`. La publication d'une release reste une étape distincte.
+
+## Surcharges locales des groupes automatiques — 4 décembre 2026
+
+Les réglages locaux sont stockés sur la source du parent dans la table facultative
+`group_settings`, indexée par l'identifiant stable calculé du sous-dossier.
+Seules les valeurs explicitement définies sont écrites (False est conservé ;
+None est omis). Aucun snapshot de feuilles ni nouveau dossier manuel n'est créé.
+Le schéma 8 reste lisible ; **ne pas mélanger les anciennes versions d'Export
+avec cette version sur un même JSON partagé** : un ancien writer peut réécrire
+le parent sans ce champ. Les réglages d'un groupe temporairement absent restent
+associés à son identité. Le gel individuel ou global transfère les surcharges
+au dossier manuel ; le retour volontaire en automatique abandonne ces réglages
+manuels conformément à la décision DYN-19.
+
+Recette Revit supplémentaire (DYN-21 à DYN-24, réussite confirmée par l'utilisateur le 4 décembre 2026, PR #67) :
+- DYN-21 : sous PRO, désactiver PDF sur ELEVATIONS, changer preset DWG et qualité,
+  fusion, nommage et destination ; contrôler le parent et un groupe voisin.
+- DYN-22 : actualiser, fermer/rouvrir Export, vérifier les réglages, l'aperçu et
+  la publication DWG du preset sélectionné ; ajouter une feuille Revit au groupe.
+- DYN-23 : appliquer un profil et des options PDF avancées puis revenir à
+  l'héritage ; vérifier la propagation ultérieure d'une modification du parent.
+- DYN-24 : vérifier gel individuel/global, retour automatique, et conflit
+  collaboratif sur deux postes à jour ; aucune écriture silencieuse en conflit.
+
+**Validation :** l'utilisateur confirme les quatre scénarios ci-dessus. Aucun journal d'exécution ou capture n'a été fourni ; la CI est vérifiée séparément. La PR reste distincte de la publication d'une release. Le contrôle collaboratif ciblé ne clôt pas la campagne COLLAB-01 à COLLAB-11.

@@ -349,3 +349,79 @@ def test_controller_rejects_unfreeze_when_revit_parameters_disappear(tmp_path):
         raise AssertionError("Paramètre manquant : le gel doit être conservé")
     assert repo.get(group.id) is not None
     assert group.id in repo.get(parent.id).source.frozen_group_ids
+
+def test_automatic_group_settings_survive_rebuild_parent_save_and_reset(tmp_path):
+    from dynamic_sheet_groups import resolve_dynamic
+    from publication_settings import PublicationSettings
+    from settings_resolver import SettingsResolver
+
+    repo = CarnetRepository(str(tmp_path / "publication.json"))
+    parent = _create_parent(repo)
+    parent.publication_settings = PublicationSettings(
+        pdf_enabled=True, dwg_enabled=True, dwg_setup_name="Couleur vraie",
+        pdf_quality=300, filename_template="Parent")
+    repo.save(parent)
+    sheets = [_FakeSheet("A101", "A"), _FakeSheet("B101", "B")]
+    _, groups = resolve_dynamic(parent, sheets)
+    selected = groups[0]
+    repo.save_dynamic_group_settings(selected, PublicationSettings(
+        pdf_enabled=False, dwg_setup_name="PDV_Repérage", pdf_quality=600,
+        filename_template="A_{numero}", dwg_merge_views=False))
+    loaded = repo.get(parent.id)
+    assert repo.get(selected.id) is None
+    assert loaded.source.mode == PublicationSource.DYNAMIC
+    assert loaded.items == []
+    loaded.publication_settings.dwg_enabled = False
+    repo.save(loaded)
+
+    reopened = CarnetRepository(str(tmp_path / "publication.json"))
+    parent = reopened.get(parent.id)
+    # Une feuille supplémentaire entre toujours dans le groupe automatique.
+    _, groups = resolve_dynamic(parent, sheets + [_FakeSheet("A102", "A")])
+    a, b = groups
+    resolver = SettingsResolver(None)
+    effective = resolver.resolve_node(a, publication_sets=[parent] + groups)
+    assert effective.pdf_enabled is False
+    assert effective.dwg_setup_name == "PDV_Repérage"
+    assert effective.pdf_quality == 600
+    assert effective.filename_template == "A_{numero}"
+    assert effective.dwg_merge_views is False
+    assert effective.dwg_enabled is False
+    assert a.dynamic_virtual and not a.persistent
+    assert len(a.items) == 2
+    assert resolver.resolve_node(b, publication_sets=[parent] + groups).pdf_enabled is True
+    reopened.save_dynamic_group_settings(a, PublicationSettings(dwg_setup_name=""))
+    parent = reopened.get(parent.id)
+    a = resolve_dynamic(parent, sheets)[1][0]
+    assert resolver.resolve_node(a, publication_sets=[parent]).dwg_setup_name == ""
+    reopened.save_dynamic_group_settings(a, PublicationSettings())
+    parent = reopened.get(parent.id)
+    a = resolve_dynamic(parent, sheets)[1][0]
+    assert parent.source.group_settings == {}
+    assert resolver.resolve_node(a, publication_sets=[parent]).pdf_enabled is True
+    assert resolver.resolve_node(a, publication_sets=[parent]).dwg_setup_name == "Couleur vraie"
+
+
+def test_automatic_group_overrides_preserved_when_frozen_and_cleared_on_unfreeze(tmp_path):
+    from dynamic_sheet_groups import resolve_dynamic
+    from publication_settings import PublicationSettings
+    repo = CarnetRepository(str(tmp_path / "publication.json"))
+    parent = _create_parent(repo)
+    sheets = [_FakeSheet("A101", "A"), _FakeSheet("B101", "B")]
+    a, b = resolve_dynamic(parent, sheets)[1]
+    repo.save_dynamic_group_settings(a, PublicationSettings(pdf_enabled=False))
+    repo.save_dynamic_group_settings(b, PublicationSettings(dwg_enabled=False))
+    parent = repo.get(parent.id)
+    a, b = resolve_dynamic(parent, sheets)[1]
+    repo.freeze_dynamic_group(parent.id, a)
+    assert repo.get(a.id).publication_settings.pdf_enabled is False
+    root = repo.get(parent.id)
+    assert a.id not in root.source.group_settings
+    assert b.id in root.source.group_settings
+    repo.unfreeze_dynamic_group(parent.id, a.id)
+    root = repo.get(parent.id)
+    a, b = resolve_dynamic(root, sheets)[1]
+    assert a.publication_settings.pdf_enabled is None
+    assert b.publication_settings.dwg_enabled is False
+    repo.freeze_dynamic(root, [], [a, b])
+    assert repo.get(b.id).publication_settings.dwg_enabled is False

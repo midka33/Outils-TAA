@@ -124,3 +124,54 @@ def test_unfreeze_menu_only_for_frozen_children():
     assert "def unfreeze_dynamic_group(self, parent_id, group_id):" in repository
     assert "self._mutate(mutation)" in repository
     assert 'source["frozen_group_ids"]' in repository
+
+def test_virtual_group_edit_persists_before_display_and_supports_all_entry_points():
+    import ast
+    from types import SimpleNamespace
+    import sys
+    for part in ("services", "models"):
+        sys.path.insert(0, str(BASE / part))
+    from publication_settings import PublicationSettings
+
+    tree = ast.parse(read("export_window.py"))
+    cls = next(node for node in tree.body
+               if isinstance(node, ast.ClassDef) and node.name == "ExportWindow")
+    methods = {node.name: node for node in cls.body if isinstance(node, ast.FunctionDef)}
+    scope = {"PublicationSettings": PublicationSettings}
+    names = ("_save_dynamic_group_settings", "_save_selected_field")
+    for name in names:
+        exec(compile(ast.Module(body=[methods[name]], type_ignores=[]),
+                     "export_window.py", "exec"), scope)
+    target = SimpleNamespace(dynamic_virtual=True, persistent=False,
+                             publication_settings=PublicationSettings())
+    parent = SimpleNamespace(source=SimpleNamespace(group_settings={}))
+    writes = []
+    state = SimpleNamespace(
+        _selected_set=target, _loading_settings=False,
+        INHERITABLE_FIELDS=PublicationSettings.ACTIVE_FIELDS,
+        _control_value=lambda field: False,
+        _freeze_legacy_format_folder_setting=lambda *args: None,
+        _folder_for_set=lambda target: parent,
+        _execute_storage_action=lambda callback, action: (True, callback()),
+        controller=SimpleNamespace(save_dynamic_group_settings=lambda target, settings:
+                                   writes.append(settings.pdf_enabled) or {"a": {"pdf_enabled": False}}),
+        _update_inheritance_info=lambda value: None,
+        _resolve_settings=lambda value: value.publication_settings,
+        _update_filename_preview=lambda settings: None,
+        _update_publication_overview=lambda: None,
+        _load_selected_settings=lambda: None)
+    state._save_dynamic_group_settings = lambda target, settings: scope[
+        "_save_dynamic_group_settings"](state, target, settings)
+    scope["_save_selected_field"](state, "pdf_enabled")
+    assert writes == [False]
+    assert target.publication_settings.pdf_enabled is False
+    assert parent.source.group_settings == {"a": {"pdf_enabled": False}}
+    # Un conflit de stockage ne doit pas créer de surcharge fictive en mémoire.
+    state._execute_storage_action = lambda callback, action: (False, None)
+    state._control_value = lambda field: True
+    scope["_save_selected_field"](state, "pdf_enabled")
+    assert target.publication_settings.pdf_enabled is False
+    for name in ("_apply_profile_values", "PdfSettings_Click", "RevertInheritance_Click"):
+        assert any(isinstance(node, ast.Attribute)
+                   and node.attr == "_save_dynamic_group_settings"
+                   for node in ast.walk(methods[name]))

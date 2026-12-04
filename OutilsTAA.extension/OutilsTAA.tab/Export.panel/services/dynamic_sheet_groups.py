@@ -5,6 +5,7 @@ import hashlib
 from publication_item import PublicationItem
 from publication_set import PublicationSet
 from publication_source import PublicationSource
+from publication_settings import PublicationSettings
 
 
 def read_parameter(sheet, name):
@@ -98,6 +99,9 @@ def resolve_dynamic(publication_set, sheets):
             items=items(groups[key]), source=PublicationSource(
                 PublicationSource.MANUAL),
             set_id=group_id, persistent=False, folder_id=publication_set.id)
+        child.publication_settings = PublicationSettings.from_dict(
+            (getattr(source, "group_settings", None) or {}).get(group_id))
+        child.output_directory = child.publication_settings.output_directory
         child.tree_order = idx
         child.sort_order = idx
         child.dynamic_virtual = True

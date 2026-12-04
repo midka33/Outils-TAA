@@ -1013,3 +1013,21 @@ avec PDF combiné, règle DWG personnalisée, clic hors du champ, fermeture /
 réouverture puis aperçu et export. Re-vérifier PDF séparé et héritage.
 
 **Statut :** correctif implémenté, résultat CI et revalidation Revit à vérifier.
+
+### BUG-EXPORT-068 — Les réglages des sous-dossiers automatiques reviennent à ceux du parent
+
+**Symptôme :** sous PRO, les modifications PDF, DWG et autres réglages d'un
+sous-dossier calculé ne sont pas conservées. Le résumé ou la publication peut
+utiliser un preset hérité différent de celui brièvement affiché.
+**Cause racine :** `_save_selected_field` et `_apply_profile_values` ignoraient
+explicitement `dynamic_virtual` ; les options PDF avancées étaient seulement
+modifiées en mémoire. `resolve_dynamic` reconstruisait chaque groupe sans
+réglages locaux lors de l'actualisation précédant l'aperçu et la publication.
+**Correction :** table facultative `source.group_settings` par ID stable du
+groupe, écriture via `CarnetRepository._mutate`, restauration à la résolution,
+prise en charge des champs, profils, options PDF et retour à l'héritage.
+**Règle préventive :** virtualité du contenu ne signifie pas virtualité des
+réglages ; ne pas persister les feuilles calculées, ne pas transformer une
+valeur héritée en surcharge et ne pas modifier la vue en cas d'échec de stockage.
+**Tests :** tests dynamiques JSON, conflit collaboratif et branchement WPF ;
+recette DYN-21 à DYN-24 dans Revit 2025.4 confirmée réussie par l'utilisateur le 4 décembre 2026 (PR #67), y compris le scénario de publication avec le preset sélectionné. Attestation utilisateur sans rapport d'export joint. CI Export, collaborative et ruban verte sur `0ea6f9e56c9ad7b664fac1f78269f6fa2fb4f393`. Correctif validé fonctionnellement, non encore fusionné ni publié.
