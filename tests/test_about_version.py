@@ -24,9 +24,9 @@ def test_installed_version_is_loaded_from_extension_manifest():
     assert loaded["channel"] == metadata["channel"]
     assert manifest_path() == str(EXT / "version.json")
     assert loaded["channel"] == "stable"
-    assert loaded["version"] == "1.5.0"
+    assert loaded["version"] == "1.6.0"
     assert loaded["last_published"] == loaded["version"]
-    assert display_version(loaded) == "1.5.0"
+    assert display_version(loaded) == "1.6.0"
     assert metadata["last_published"] in display_release(loaded)
 
 

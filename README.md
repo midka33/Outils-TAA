@@ -13,9 +13,9 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 
 | Module | Statut |
 |---|---|
-| **Export** | **v1.5.0** — dossiers automatiques réversibles, configuration collaborative par central et publication PDF/DWG ; partie fonctionnelle validée dans Revit 2025.4 |
+| **Export** | **v1.6.0** — arborescence compacte, surcharges des dossiers automatiques, révision en bleu, configuration collaborative et publication PDF/DWG ; recette fonctionnelle utilisateur validée |
 | **Calculs des pièces** | Sommes par groupes et variantes avec revue WPF, protections de l'alignement des paramètres Revit ; cas complexes à vérifier sur copie de maquette |
-| **Paramètres** | **Intégré à `main` (PR #64)** — deux commandes autonomes : **Numéroter les pièces** (fenêtre WPF dédiée) et **Modifier le texte** (sélection puis éditeur WPF en trois colonnes). Aperçu avant/après et confirmation avant écriture. **Recette fonctionnelle Revit déclarée intégralement validée par l'utilisateur le 30/11/2026** ; aucun nouveau passage automatisé n'est attesté par cette déclaration. **Absent du tag v1.5.0.** [Guide et état des validations](docs/29_Parametres_Pieces.md) |
+| **Paramètres** | **v1.6.0 (PR #64 à #66)** — deux commandes autonomes : **Numéroter les pièces** (fenêtre WPF dédiée) et **Modifier le texte** (sélection puis éditeur WPF en trois colonnes). Aperçu avant/après et confirmation avant écriture. **Recette fonctionnelle Revit déclarée intégralement validée par l'utilisateur le 30/11/2026** ; aucun nouveau passage automatisé n'est attesté par cette déclaration. **Introduit dans la livraison v1.6.0 ; absent de v1.5.0.** [Guide et état des validations](docs/29_Parametres_Pieces.md) |
 | **Plans de vente** | V1.1 fichiers liés — livrée avec Outils TAA v1.3.0 |
 | **Carnets de menuiseries extérieures** | 🧩 Préparation — production automatisée des carnets de mise en page des menuiseries extérieures |
 | **Plans de repérage** | 🧩 Préparation — génération automatisée des plans de repérage et de leurs mises en page |
@@ -27,7 +27,13 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 | **Annotation** | 📋 Planifié |
 | **Utilitaires** | 📋 Planifié |
 
-## Release v1.5.0 — Outils TAA
+## Release v1.6.0 — Outils TAA
+
+Version cumulative : PR #62 à #68. Deux nouvelles commandes Paramètres, correction de l'héritage des sous-dossiers automatiques, Export compact avec révision active en bleu et repères de glisser-déposer.
+
+[Notes v1.6.0](docs/release/Notes_v1.6.0.md) · [Contrôles de livraison](docs/release/Preparation_v1.6.0.md).
+
+## Historique — Release v1.5.0 — Outils TAA
 
 **Tag `v1.5.0` créé et vérifié le 17 novembre 2026**, sur le commit `b14ec914cc27e47c13561c54a1f9a841cb07ff10`. La version antérieure est **v1.4.1**. La v1.5.0 regroupe les dossiers automatiques de publication par paramètres Revit, le gel individuel et sa réversibilité, la configuration collaborative par central, le bouton **À propos** donnant la version de la suite et des améliorations du calcul des pièces en groupes/variantes.
 
@@ -71,9 +77,10 @@ Voir `docs/20_Plans_de_Vente.md` et la recette de release
 
 ## Guide utilisateur
 
-- [Export — tutoriel v1.4.0](docs/release/Tutoriel_Export_v1.4.0.md)
-- [Calculs des pièces — tutoriel v1.4.0](docs/release/Tutoriel_Calculs_Pieces_v1.4.0.md)
-- [Plans de vente — tutoriel v1.4.0](docs/release/Tutoriel_Plans_de_Vente_v1.4.0.md)
+- [Export — tutoriel v1.6.0](docs/release/Tutoriel_Export_v1.6.0.md)
+- [Calculs des pièces — tutoriel v1.6.0](docs/release/Tutoriel_Calculs_Pieces_v1.6.0.md)
+- [Plans de vente — tutoriel v1.6.0](docs/release/Tutoriel_Plans_de_Vente_v1.6.0.md)
+- [Paramètres — tutoriel v1.6.0](docs/release/Tutoriel_Parametres_v1.6.0.md)
 - [Index de la documentation](docs/INDEX.md)
 
 ## Historique des noms

@@ -1,0 +1,160 @@
+name: Publication Outils TAA v1.6.0
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/release-v1.6.0.yml"
+      - "docs/release/**v1.6.0.md"
+  push:
+    branches: ["main"]
+    paths:
+      - ".github/workflows/release-v1.6.0.yml"
+      - "docs/release/Notes_v1.6.0.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-v1.6.0
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verifier le code et preparer les livrables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer pytest
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Tests Export et Parametres
+        run: >-
+          python -m pytest tests OutilsTAA.extension/OutilsTAA.tab/Export.panel/tests
+          --ignore=tests/calculation --ignore=tests/plans_vente
+          --ignore=tests/test_export_ribbon_contract.py --import-mode=importlib -q
+      - name: Tests Parametres cibles (sous-ensemble)
+        run: python -m pytest tests/test_room_parameter_engines.py tests/test_room_parameter_wpf_contract.py -q
+      - name: Contrat ruban
+        run: python -m pytest tests/test_export_ribbon_contract.py -q
+      - name: Tests Calculs des pieces
+        run: python -m pytest tests/calculation -q
+      - name: Tests Plans de vente
+        env:
+          PYTHONPATH: ${{ github.workspace }}/OutilsTAA.extension/lib
+        run: python -m pytest tests/plans_vente -q
+      - name: Construire et verifier le ZIP utilisateur
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --output=/tmp/taa-source.zip HEAD OutilsTAA.extension
+          cp docs/release/Tutoriel_{Export,Calculs_Pieces,Plans_de_Vente,Parametres}_v1.6.0.md dist/
+          python - <<'PY'
+          import json
+          import zipfile
+          root = "OutilsTAA.extension/"
+          tab = root + "OutilsTAA.tab/"
+          required = {
+              root + "version.json",
+              tab + "bundle.yaml",
+              tab + "Export.panel/ui.xaml",
+              tab + "Calculs.panel/",
+              tab + "PlansDeVente.panel/",
+              tab + "Informations.panel/APropos.pushbutton/script.py",
+              tab + "Informations.panel/APropos.pushbutton/icon.png",
+              tab + "Parametres.panel/Commandes.stack/bundle.yaml",
+              tab + "Parametres.panel/ui/numbering_parameters.xaml",
+              tab + "Parametres.panel/ui/rename_selection.xaml",
+              tab + "Parametres.panel/ui/rename_editor.xaml",
+              root + "lib/room_parameters/numbering_engine.py",
+              root + "lib/room_parameters/text_transform_engine.py",
+          }
+          for button in ("TAA_NumeroterPieces", "TAA_ModifierTextePieces"):
+              for file in ("script.py", "bundle.yaml", "icon.png"):
+                  required.add(tab + "Parametres.panel/Commandes.stack/" + button + ".pushbutton/" + file)
+          forbidden_suffixes = (".tmp", ".bak", ".pyc", ".pyo", ".msi", ".rvt", ".dwg")
+          path = "dist/Outils-TAA_v1.6.0.zip"
+          with zipfile.ZipFile("/tmp/taa-source.zip") as source, zipfile.ZipFile(path, "w") as target:
+              for info in source.infolist():
+                  parts = info.filename.lower().split("/")
+                  if "tests" in parts:
+                      continue
+                  target.writestr(info, source.read(info))
+          with zipfile.ZipFile(path) as z:
+              if z.testzip():
+                  raise SystemExit("ZIP corrompu")
+              names = set(z.namelist())
+              missing = [p for p in required if not any(n.startswith(p) if p.endswith("/") else n == p for n in names)]
+              bad = [n for n in names if n.lower().endswith(forbidden_suffixes)
+                     or {"__pycache__", ".pytest_cache", "tests"} & set(n.lower().split("/"))]
+              if missing or bad:
+                  raise SystemExit("Archive non distribuable : missing={!r}; bad={!r}".format(missing, bad))
+              manifest = json.loads(z.read(root + "version.json").decode("utf-8"))
+              if manifest != {"version": "1.6.0", "last_published": "1.6.0", "channel": "stable"}:
+                  raise SystemExit("Manifeste incoherent")
+              print("Archive ZIP valide : {} entrees ; v1.6.0 stable ; Parametres inclus".format(len(names)))
+          PY
+          cd dist
+          sha256sum Outils-TAA_v1.6.0.zip Tutoriel_*_v1.6.0.md > SHA256SUMS.txt
+          sha256sum -c SHA256SUMS.txt
+      - name: Conserver les livrables et sommes de controle
+        uses: actions/upload-artifact@v4
+        with:
+          name: outils-taa-v1.6.0
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    name: Publier et verifier la release GitHub
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: outils-taa-v1.6.0
+          path: dist/
+      - name: Verifier les sommes apres transfert
+        run: cd dist && sha256sum -c SHA256SUMS.txt
+      - name: Creer et verifier v1.6.0 sur le SHA teste
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_COMMIT: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          tag=v1.6.0
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            # Refuser tout tag preexistant sur un autre commit.
+            if remote_tag="$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha' 2>/dev/null)"; then
+              test "$remote_tag" = "$RELEASE_COMMIT"
+            fi
+            gh release create "$tag" \
+              dist/Outils-TAA_v1.6.0.zip \
+              dist/Tutoriel_Export_v1.6.0.md \
+              dist/Tutoriel_Calculs_Pieces_v1.6.0.md \
+              dist/Tutoriel_Plans_de_Vente_v1.6.0.md \
+              dist/Tutoriel_Parametres_v1.6.0.md \
+              --title "Outils TAA v1.6.0 - Parametres et Export compact" \
+              --notes-file docs/release/Notes_v1.6.0.md \
+              --target "$RELEASE_COMMIT"
+          fi
+          # Ne jamais ecraser une release existante.
+          test "$(gh api "repos/$GH_REPO/git/ref/tags/$tag" --jq '.object.sha')" = "$RELEASE_COMMIT"
+          test "$(gh release view "$tag" --json isDraft,isPrerelease --jq '.isDraft or .isPrerelease')" = "false"
+          expected_assets="$(printf '%s\n' Outils-TAA_v1.6.0.zip Tutoriel_Export_v1.6.0.md Tutoriel_Calculs_Pieces_v1.6.0.md Tutoriel_Plans_de_Vente_v1.6.0.md Tutoriel_Parametres_v1.6.0.md | sort)"
+          actual_assets="$(gh release view "$tag" --json assets --jq '.assets[].name' | sort)"
+          test "$actual_assets" = "$expected_assets"
+          mkdir -p verified
+          gh release download "$tag" --dir verified --pattern 'Outils-TAA_v1.6.0.zip' --pattern 'Tutoriel_*_v1.6.0.md'
+          (cd verified && sha256sum -c ../dist/SHA256SUMS.txt)
+          gh release view "$tag" --json tagName,url,isDraft,isPrerelease,assets
+          echo "Release stable verifiee : $tag sur $RELEASE_COMMIT ; 5 assets et sommes SHA-256 conformes"

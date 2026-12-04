@@ -2,7 +2,7 @@
 
 ## Référence actuelle — 30 novembre 2026
 
-**État GitHub :** les deux modules sont **fusionnés dans `main` via la PR #64** (commit de fusion `0e976cb43d0dea6a240c450b9b6119ea6b8a9669`). Ils ne figurent **pas** dans le tag de release `v1.5.0` du 17 novembre 2026. En cas de divergence entre le présent chapitre et les journaux chronologiques ci-dessous, ce chapitre fait foi.
+**État GitHub :** les deux modules sont **fusionnés dans `main` via la PR #64** (commit de fusion `0e976cb43d0dea6a240c450b9b6119ea6b8a9669`). Ils ne figurent **pas** dans le tag `v1.5.0` du 17 novembre 2026 ; ils sont inclus dans le périmètre de livraison `v1.6.0`. [Tutoriel v1.6.0](release/Tutoriel_Parametres_v1.6.0.md). En cas de divergence entre le présent chapitre et les journaux chronologiques ci-dessous, ce chapitre fait foi.
 
 **Compatibilité cible :** Revit 2025.4, pyRevit 5.x, IronPython et WPF ; aucune dépendance à Dynamo. Le panneau `OutilsTAA.tab/Parametres.panel/Commandes.stack/` contient deux boutons superposés distincts :
 

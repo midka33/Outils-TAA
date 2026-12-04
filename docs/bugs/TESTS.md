@@ -102,3 +102,18 @@ BUG-TEST-006 est étendue aux workflows Plans de vente, Calculs et contrat ruban
 Export : exécution sur `main` et contrôle du SHA exact avant création du tag.
 BUG-COMMON-002 s’applique aussi au ZIP utilisateur : retrait des répertoires de
 tests/caches et contrôle du contenu décompressé avant publication.
+
+### BUG-TEST-007 — Le contrat de release historique bloque la version suivante
+
+**Symptôme :** sur PR #69, le premier run v1.6.0 échoue (567 réussis, 1 échec)
+dans test_release_v1_5_0.py : le manifeste 1.6.0 est comparé à 1.5.0.
+**Cause :** un test historique du paquet v1.5.0 contrôle encore le manifeste
+courant de l'extension.
+**Correction :** conserver les contrôles historiques des notes, installateur et
+workflow v1.5.0 ; transférer le contrat du manifeste dans le test de la nouvelle
+release, compléter le contrôle des cinq assets, des deux commandes et du SHA.
+**Règle préventive :** lors d'une nouvelle release, identifier tous les contrats
+qui lisent les métadonnées courantes ; ne pas modifier les documents et
+contrats historiques pour masquer un changement de version.
+**Anti-régression :** suite complète de publication v1.6.0 ; vérification du
+manifeste embarqué, du tag exact et des assets téléchargés.

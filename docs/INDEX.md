@@ -1,6 +1,6 @@
 # Index de la documentation Outils TAA
 
-**Version taguée : Outils TAA v1.5.0 — 17 novembre 2026**  
+**Livraison de référence : Outils TAA v1.6.0 — 4 décembre 2026 (voir contrôle de publication).**  
 **Cible : Autodesk Revit 2025.4 / pyRevit 5.x**
 
 Ce fichier indique quelles documentations décrivent le comportement **actuel**.
@@ -72,7 +72,12 @@ La spécification de développement détaillée des étapes 01 à 09 est archiv�
 
 **Référence actuelle :** [`26_Deploiement_Agence.md`](26_Deploiement_Agence.md) — extension unique sur serveur, chemins pyRevit référencés sur les postes, mises à jour centralisées, précautions de redémarrage, sauvegarde et retour arrière. Mode de déploiement de référence confirmé le 12/11/2026 ; installateur CMD conservé comme alternative.
 
-## Outils TAA v1.5.0 — livraison
+## Outils TAA v1.6.0 — livraison
+
+- [Notes v1.6.0](release/Notes_v1.6.0.md) · [Préparation et contrôles](release/Preparation_v1.6.0.md).
+- [Tutoriel Export](release/Tutoriel_Export_v1.6.0.md) · [Calculs des pièces](release/Tutoriel_Calculs_Pieces_v1.6.0.md) · [Plans de vente](release/Tutoriel_Plans_de_Vente_v1.6.0.md) · [Paramètres](release/Tutoriel_Parametres_v1.6.0.md).
+
+## Historique — Outils TAA v1.5.0 — livraison
 
 **Tag GitHub `v1.5.0` confirmé** sur `b14ec914cc27e47c13561c54a1f9a841cb07ff10` ; 945 tests automatisés et archive contrôlés sur la PR de release. Dossiers automatiques et réversibles, stockage collaboratif, bouton À propos dans le ruban et améliorations des calculs de pièces. Le contrôle des six actifs téléchargeables reste à terminer avant diffusion générale.
 
