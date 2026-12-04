@@ -747,6 +747,14 @@ dans la source du parent, restauration au recalcul, passage par la mutation
 collaborative, conservation au gel et retour volontaire à l'héritage.
 Aucune modification de la règle de calcul des feuilles ni de l'API native DWG.
 Documentation Export, dossiers dynamiques, registre et changelog actualisés.
-**Tests :** tests de non-régression ajoutés ; exécution CI à vérifier sur la
-tête de la PR (pas de clone local disponible). Recette Revit DYN-21 à DYN-24
-non exécutée. Ne pas fusionner avant recette et CI verte.
+**PR #67 :** https://github.com/midka33/Outils-TAA/pull/67 — ouverte en
+brouillon, non fusionnée.
+**CI vérifiée sur le commit de code `379c51245693419b3fbfa7e06b4e5186ceb1bcfb` :**
+564 tests hors Revit réussis (run 47308139579), 89 tests du workflow
+collaboratif réussis (run 47308139482), 3 contrats ruban réussis
+(run 47308139535) ; archive source contrôlée. Ces suites peuvent se recouper.
+Pas de clone local ni de Revit disponible.
+**Prochaine action :** recette Revit DYN-21 à DYN-24 sur modèle de test et copie de
+configuration, notamment la publication DWG avec le preset voulu. Ne pas
+mélanger anciennes et nouvelles versions sur un JSON partagé ; ne pas
+fusionner avant recette et CI verte.
