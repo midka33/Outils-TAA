@@ -88,12 +88,11 @@ class SheetExplorer(object):
         return None
 
     def _restore_settings(self):
-        self._visible = True
+        self._visible = False
         if os.path.isfile(self._settings_path):
             try:
                 with open(self._settings_path, "r") as handle:
                     state = json.load(handle)
-                self._visible = bool(state.get("visible", True))
                 self._last_width = max(210.0, min(520.0, float(state.get("width", 310))))
             except Exception:
                 # Un premier lancement sans fichier est normal ; un fichier
@@ -125,7 +124,7 @@ class SheetExplorer(object):
             if not os.path.isdir(directory):
                 os.makedirs(directory)
             with open(self._settings_path, "w") as handle:
-                json.dump({"visible": self._visible, "width": self._last_width}, handle)
+                json.dump({"width": self._last_width}, handle)
         except Exception:
             self._log_warning(
                 "Preferences de l'explorateur non enregistrees ({0}).".format(
