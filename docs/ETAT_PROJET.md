@@ -868,3 +868,8 @@ soit 999 tests réussis ; 44 tests Paramètres ciblés réexécutés (déjà com
 ZIP de 241 entrées, manifeste et présence des deux commandes vérifiés, cinq SHA-256 conformes.
 Premier échec dû au test de manifeste historique 1.5.0 corrigé et capitalisé BUG-TEST-007.
 Aucun code métier modifié. Fusion après CI finale ; publication et contrôle du tag/assets sur main.
+
+## Publication vérifiée — 4 décembre 2026
+
+La PR #69 est fusionnée dans main ; le tag v1.6.0 pointe sur `1c107768f128418a240ce1e816af2afba5c5e96d` (comparaison GitHub identique). La [release stable](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0) est publiée, ni brouillon ni prérelease. CI de publication sur ce SHA : [run 47318655650](https://github.com/midka33/Outils-TAA/actions/runs/47318655650) vert, 570 tests Export/transverses dont Paramètres, 3 ruban, 125 Calculs, 301 Plans de vente, soit 999 réussis ; 44 tests Paramètres ciblés réexécutés (déjà compris). Les workflows Export 47318655594, Calculs 47318655535 et ruban 47318656028 sont également verts.
+ZIP de 241 entrées avec les deux commandes Paramètres, manifeste stable vérifié, exactement cinq assets publiés et retéléchargés par la CI ; cinq SHA-256 conformes. SHA-256 ZIP : `cd1e94c49b6c426bdf2d80df98f9416b913d56dd04b266dc97afb4d024b8ae3d`. Tag v1.5.0 inchangé. Aucun code métier modifié dans la PR de release ; recette de l'installation du ZIP sur Windows/Revit et campagne collaborative SMB multi-postes restent à réaliser avant déploiement général. Cette clôture est documentaire et ne modifie pas le tag publié.
