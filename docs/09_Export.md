@@ -7,6 +7,10 @@
 
 ---
 
+## Livraison v1.6.0 — 4 décembre 2026
+
+Les PR #67 et #68 sont fusionnées et validées fonctionnellement dans Revit par l'utilisateur. Voir [le tutoriel v1.6.0](release/Tutoriel_Export_v1.6.0.md) et les notes de livraison. Les anciennes indications de version ci-dessous décrivent les étapes historiques. Ne pas mélanger v1.5.0 et v1.6.0 sur le même JSON collaboratif.
+
 ## Bouton « À propos » — métadonnées de version de la suite
 
 Le dialogue de version est accessible depuis **l'onglet OutilsTAA du ruban Revit**, dans le panneau **Informations** via le bouton **À propos**. Il est également accessible par le bouton **À propos** situé dans l'en-tête de la fenêtre Export. Ces deux commandes ouvrent la même fenêtre WPF au thème Outils TAA. Il affiche le **numéro de version de la suite** à partir de `OutilsTAA.extension/version.json`, la dernière version stable publiée et le statut de la copie installée.
