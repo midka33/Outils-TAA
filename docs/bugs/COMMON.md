@@ -1545,3 +1545,12 @@ Aucun merge dans `main`.
 **Marqueur de version :** `2026-11-13-group-room-boundary-03`. **Commits bêta :** `3730394` (géométrie), `c4a5afe` (repères locaux), `2bc4e2d` (contrôle bloquant de valeur et pièce), `6537030` (diagnostic). **Test anti-régression ajouté** : `tests/test_annotations_group_room_boundary.py` (commit `bb03770`) avec scénario mur 7,20 m / limite de pièce 4,30 m et vérification du code de production par objets factices. **Tests non exécutés, validation Revit non effectuée.**
 
 **Recette :** partir d'une **copie antérieure aux groupes `TAA - Cotations` du précédent essai**, sans supprimer le groupe de modèle original. Sur `Niveau 1`, choisir `Groupe 1` et vérifier les valeurs dans **chaque pièce** et les textes ; contrôler le nouveau diagnostic `LONGUEUR LOCALE PIECE` et `COTE LOCALE VERIFIEE`. Si Revit refuse la cote à partir des courtes DetailCurve, **ne pas masquer cet échec par le retour aux références du mur entier** : la solution restera à développer, sans valider 8/8 sur fausses mesures. Second lancement et occurrence voisine seulement après mesures exactes. PR #37 maintenue en brouillon.
+
+
+**Complément de recette du 04/12/2026, PR #70 :** l'utilisateur confirme les valeurs exactes, l'absence de cote traversant plusieurs pièces, le positionnement aux nus finis, l'attachement, la relance sans doublon et la réutilisation sur une autre occurrence du Groupe 1. BUG-COMMON-032 validé sur ce scénario. Défaut résiduel d'orientation suivi séparément ci-dessous.
+
+## BUG-COMMON-033 — Deux orientations distinctes non obtenues dans le groupe témoin
+
+**Reproduction :** retour utilisateur du 04/12/2026, v1.7.0-beta.1 PR #70, Groupe 1 de quatre pièces. Critère « Deux orientations distinctes lorsque la géométrie le permet » KO ; valeurs et positionnement OK. Nombre de cotes et pièces précises non fournis.
+**Cause racine :** à confirmer avec capture et rapport de création. Piste de code : filtrage préalable de limites par length_references natives avant construction des repères locaux, seuil 30°, re-sélection/placement. Ne pas confondre hypothèse et diagnostic certain.
+**Prochaine action :** analyser les candidats par pièce et leur direction, identifier la seconde cote absente ou parallèle, reproduire par test ciblé. Préserver la correction BUG-COMMON-032, les garde-fous de transactions et les moteurs historiques. Pas de correction ni validation déclarée à ce stade.
