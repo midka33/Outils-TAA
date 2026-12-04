@@ -8,7 +8,7 @@ que les règles correspondant au module sur lequel il travaille.
 
 ## Fichiers actifs
 
-- [Export](EXPORT.md) — 68 fiches.
+- [Export](EXPORT.md) — 69 fiches.
 - [Calculs des pièces](CALCULS.md) — 6 fiches.
 - [Paramètres des pièces](PARAMETRES.md) — registre de la nouvelle bêta.
 - [Plans de vente](PLANS_DE_VENTE.md) — 27 fiches.
