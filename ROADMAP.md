@@ -418,3 +418,10 @@ La branche `feature/export-explorateur-feuilles` a été intégrée à `main` pa
 
 Aucune fusion dans `main` ni publication ne doit intervenir avant validation réelle
 de la recette COLLAB-01 à COLLAB-11.
+
+## Reprise commune Cotation et Étiquetage — 04/12/2026
+
+- [x] Reprendre la bêta #37 sur la base v1.6.0 sans supprimer les autres modules.
+- [ ] CI complète + archive bêta contrôlée.
+- [ ] Recette Revit du BUG-COMMON-032 et non-régression cotation/étiquetage/PDV.
+- [ ] Finaliser le parcours et livrer les deux commandes ensemble, après validation explicite.

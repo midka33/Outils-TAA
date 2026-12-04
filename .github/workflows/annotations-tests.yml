@@ -1,0 +1,77 @@
+name: Annotations - recette beta complete
+
+on:
+  push:
+    branches: ["feature/annotations-v1.6.0-beta"]
+  pull_request:
+    paths:
+      - "OutilsTAA.extension/OutilsTAA.tab/Annotations.panel/**"
+      - "OutilsTAA.extension/lib/annotations/**"
+      - "tests/annotations/**"
+      - "tests/test_annotations_*.py"
+      - ".github/workflows/annotations-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: ${{ github.workspace }}/OutilsTAA.extension/lib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install pytest
+      - name: Tests Annotations et groupes attaches
+        run: python -m pytest -q tests/annotations tests/test_annotations_*.py
+      - name: Tests Export, Parametres et socle
+        run: >-
+          python -m pytest tests OutilsTAA.extension/OutilsTAA.tab/Export.panel/tests
+          --ignore=tests/calculation --ignore=tests/plans_vente
+          --ignore=tests/annotations --ignore-glob='tests/test_annotations_*.py'
+          --ignore=tests/test_export_ribbon_contract.py --import-mode=importlib -q
+      - name: Contrat ruban
+        run: python -m pytest -q tests/test_export_ribbon_contract.py
+      - name: Tests Calculs
+        run: python -m pytest -q tests/calculation
+      - name: Tests Plans de vente
+        run: python -m pytest -q tests/plans_vente
+      - name: Archive beta sans publication de release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          git archive --format=zip --output=/tmp/taa-beta-source.zip HEAD OutilsTAA.extension
+          python - <<'PY'
+          import json, zipfile
+          root = "OutilsTAA.extension/"
+          tab = root + "OutilsTAA.tab/"
+          with zipfile.ZipFile("/tmp/taa-beta-source.zip") as src, zipfile.ZipFile("dist/Outils-TAA_v1.7.0-beta.1.zip", "w") as out:
+              for item in src.infolist():
+                  if "tests" not in item.filename.lower().split("/"):
+                      out.writestr(item, src.read(item))
+          with zipfile.ZipFile("dist/Outils-TAA_v1.7.0-beta.1.zip") as z:
+              assert z.testzip() is None
+              names = set(z.namelist())
+              for panel in ("Informations", "Calculs", "Parametres", "Export", "PlansDeVente", "Annotations"):
+                  assert any(p.startswith(tab + panel + ".panel/") for p in names), panel
+              for command in ("Cotation", "Etiquetage"):
+                  assert tab + "Annotations.panel/" + command + ".pushbutton/script.py" in names
+              for command in ("TAA_NumeroterPieces", "TAA_ModifierTextePieces"):
+                  assert tab + "Parametres.panel/Commandes.stack/" + command + ".pushbutton/script.py" in names
+              assert not any(p.lower().endswith((".tmp", ".bak", ".pyc", ".pyo", ".msi", ".rvt", ".dwg")) or {"__pycache__", ".pytest_cache", "tests"} & set(p.lower().split("/")) for p in names)
+              assert json.loads(z.read(root+"version.json")) == {"version":"1.7.0-beta.1","channel":"development","last_published":"1.6.0"}
+              print("Archive beta valide : {} entrees ; six panneaux".format(len(names)))
+          PY
+          cp docs/21_Annotations_Automatiques.md dist/
+          (cd dist && sha256sum Outils-TAA_v1.7.0-beta.1.zip 21_Annotations_Automatiques.md > SHA256SUMS.txt && sha256sum -c SHA256SUMS.txt)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Outils-TAA-v1.7.0-beta.1
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

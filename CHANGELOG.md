@@ -6,6 +6,8 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+- Bêta commune Cotation/Étiquetage sur base v1.6.0 : reprise ciblée de PR #37, ruban et manifeste développement, CI étendue. Recette Revit restante ; non publié.
+
 ## [1.6.0] — 2026-12-04 — Paramètres et Export compact
 
 **Périmètre :** PR #62 à #68, intégrées dans main. Nouveaux outils Paramètres et améliorations Export ; recettes utilisateur validées les 30 novembre et 4 décembre 2026. Les entrées chronologiques ci-dessous décrivent les itérations historiques de cette version ; les réserves anciennes sont remplacées par les validations ultérieures.

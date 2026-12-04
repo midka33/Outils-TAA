@@ -318,3 +318,7 @@ tests/plans_vente/
 - Références UI : `docs/references/plans-vente/`
 - Registre des bugs : `docs/11_BUGS_Prevention_Registry.md`
 - Historique détaillé : `docs/archive/plans-de-vente/20_Plans_de_Vente_Historique_Stages_01_09.md`
+
+## Reprise Annotations — bêta 1.7.0
+
+Le service dimension_service.py est repris avec les deux points d'extension _floor_cache_key et _floor_candidates. La politique PDV reste legacy : même clé de cache niveau et priorité aux dalles de même niveau, sinon niveau voisin. Les choix spécifiques aux Annotations restent dans GenericDimensions ; la non-régression réelle PDV est à confirmer avant fusion. Voir 21_Annotations_Automatiques.md.

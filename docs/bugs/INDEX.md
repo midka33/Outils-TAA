@@ -12,8 +12,8 @@ que les règles correspondant au module sur lequel il travaille.
 - [Calculs des pièces](CALCULS.md) — 6 fiches.
 - [Paramètres des pièces](PARAMETRES.md) — registre de la nouvelle bêta.
 - [Plans de vente](PLANS_DE_VENTE.md) — 27 fiches.
-- [Commun](COMMON.md) — 1 fiche(s) transversale(s).
-- [Tests et livraison](TESTS.md) — 6 fiches.
+- [Commun](COMMON.md) — 32 fiches transversales (dont Annotations bêta).
+- [Tests et livraison](TESTS.md) — 8 fiches.
 
 ## Cycle obligatoire
 

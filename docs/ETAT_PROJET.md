@@ -873,3 +873,34 @@ Aucun code métier modifié. Fusion après CI finale ; publication et contrôle 
 
 La PR #69 est fusionnée dans main ; le tag v1.6.0 pointe sur `1c107768f128418a240ce1e816af2afba5c5e96d` (comparaison GitHub identique). La [release stable](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0) est publiée, ni brouillon ni prérelease. CI de publication sur ce SHA : [run 47318655650](https://github.com/midka33/Outils-TAA/actions/runs/47318655650) vert, 570 tests Export/transverses dont Paramètres, 3 ruban, 125 Calculs, 301 Plans de vente, soit 999 réussis ; 44 tests Paramètres ciblés réexécutés (déjà compris). Les workflows Export 47318655594, Calculs 47318655535 et ruban 47318656028 sont également verts.
 ZIP de 241 entrées avec les deux commandes Paramètres, manifeste stable vérifié, exactement cinq assets publiés et retéléchargés par la CI ; cinq SHA-256 conformes. SHA-256 ZIP : `cd1e94c49b6c426bdf2d80df98f9416b913d56dd04b266dc97afb4d024b8ae3d`. Tag v1.5.0 inchangé. Aucun code métier modifié dans la PR de release ; recette de l'installation du ZIP sur Windows/Revit et campagne collaborative SMB multi-postes restent à réaliser avant déploiement général. Cette clôture est documentaire et ne modifie pas le tag publié.
+
+## Reprise commune Annotations — 4 décembre 2026
+
+Décision utilisateur : livrer cotation et étiquetage ensemble. Branche `feature/annotations-v1.6.0-beta`, issue de main `326ade60bdd5c879f302f91cbacb8a638ad8d216` ; import ciblé des fichiers code/tests de la PR #37 (`69d7ea699acd818c5d8e824a56b8a2672b712fa2`) sans écraser les autres modules ni l'historique récent. Manifeste 1.7.0-beta.1 development, dernière stable 1.6.0. Ajout du panneau au ruban en dernière position. Contrats des tests historiques réalignés, quatre tests groupes supplémentaires inclus, registres actualisés ; aucun changement de logique métier Annotations. Deux hooks de dalles de PDV repris avec mode legacy, non-régression obligatoire. Dernière recette : BUG-COMMON-032 en attente, étiquetage 44/44 et 8/8 validés sur cas témoins. CI et archive de test à vérifier ; pas de fusion ni publication stable avant recette des deux outils. Interface bêta conservée. Voir docs/21_Annotations_Automatiques.md.
+
+**Résultats de reprise : PR #70** — https://github.com/midka33/Outils-TAA/pull/70. CI du SHA `7437e81692143b1b053ea2500d2bf870f390b7ad` : workflow complet 47322318740 réussi ; 199 tests Annotations (dont les quatre suites de groupes précédemment omises), 570 Export/Paramètres/socle, 3 ruban, 125 Calculs, 301 Plans de vente, soit **1 198 tests réussis** sans addition des workflows recouvrants. Export 47322318895, Calculs 47322318798, Plans de vente 47322318751 verts. ZIP de 264 entrées, six panneaux et manifeste développement contrôlés ; SHA-256 conformes dans l'artefact [Outils-TAA-v1.7.0-beta.1](https://github.com/midka33/Outils-TAA/actions/runs/47322318740/artifacts/15834111618) (rétention 30 jours). Aucun test Revit ni rendu WPF réel effectué pour cette reprise. La PR #37 reste brouillon historique ; la PR #70 est la référence de reprise commune, toujours brouillon. Main/v1.6.0 inchangés. Prochaine action : recette utilisateur sur copie sauvegardée, BUG-COMMON-032 en priorité puis étiquetage et non-régression des autres modules. Ne pas fusionner ni publier stable avant validation des deux commandes.
+
+## Recette utilisateur Revit 2025.4 — PR #70, 4 décembre 2026
+
+Version annoncée : 1.7.0-beta.1, SHA de branche communiqué `bdd02432763e8d704cbdf71abac9cf538f97dda2`.
+Retour explicite utilisateur : **16 OK, 1 KO, 2 NT sur 19 critères**. Aucun journal ou capture joint ; SHA installé non confirmé indépendamment.
+
+| Cotation automatique | Résultat |
+|---|---|
+| Groupe 1, quatre pièces : valeurs exactes | OK |
+| Aucune cote mesurant plusieurs pièces (BUG-COMMON-032) | OK |
+| Deux orientations distinctes lorsque la géométrie le permet | KO |
+| Nus finis et positionnement | OK |
+| Création des groupes de détails attachés | OK |
+| Relance sans doublons | OK |
+| Réutilisation sur autre occurrence | OK |
+| Appartement hors groupe : 24 cotes / 12 pièces | NT |
+| Loggias 2238 et 2240 : références et valeurs | NT |
+
+Étiquetage : **5/5 OK** (hors groupe, en groupe, autre occurrence, relance sans doublons, plusieurs vues).
+Non-régression v1.6.0 : **5/5 OK** (Export PDF/DWG et arbre compact, Calculs, Numéroter les pièces, Modifier le texte, Plans de vente).
+BUG-COMMON-032 : validé sur le groupe témoin pour l'exactitude des mesures, sans extrapolation aux autres géométries. Étiquetage validé dans le périmètre de la campagne. Cotation non définitivement validée ; orientation(s) manquante(s) ou non distincte(s) à caractériser (BUG-COMMON-033). Deux scénarios hors groupe restent non testés.
+
+Analyse statique : GenericDimensions._room_boundary_candidates filtre encore les candidats de secours sur l'existence de length_references natives d'extrémités du mur entier, alors que _create_proxies construit ensuite ses références locales à partir du segment fini. Des limites pertinentes peuvent être perdues avant ce calcul. Le seuil de 30° et le filtrage/placement ultérieur peuvent aussi limiter le résultat. Ce sont des pistes, pas une cause racine confirmée pour le cas utilisateur. Demander capture du Groupe 1 (pièces concernées et cotes) et rapport complet de la première création, pas seulement la relance qui réutilise les détails existants. Ne pas abaisser le seuil angulaire ni réintroduire de références de mur entier sans preuve.
+
+CI du SHA communiqué : quatre workflows verts (Annotations 47322483741, Export 47322483827, Calculs 47322483742, Plans de vente 47322483733). Mise à jour documentaire uniquement ; aucun correctif de code ni nouveau test Revit exécuté ici. Maintenir PR #70 en brouillon, livraison commune des deux outils après résolution et recette complète ; main et v1.6.0 non modifiés.
