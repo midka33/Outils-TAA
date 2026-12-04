@@ -171,7 +171,7 @@ associés à son identité. Le gel individuel ou global transfère les surcharge
 au dossier manuel ; le retour volontaire en automatique abandonne ces réglages
 manuels conformément à la décision DYN-19.
 
-Recette Revit supplémentaire (non exécutée) :
+Recette Revit supplémentaire (DYN-21 à DYN-24, réussite confirmée par l'utilisateur le 4 décembre 2026, PR #67) :
 - DYN-21 : sous PRO, désactiver PDF sur ELEVATIONS, changer preset DWG et qualité,
   fusion, nommage et destination ; contrôler le parent et un groupe voisin.
 - DYN-22 : actualiser, fermer/rouvrir Export, vérifier les réglages, l'aperçu et
@@ -180,3 +180,5 @@ Recette Revit supplémentaire (non exécutée) :
   l'héritage ; vérifier la propagation ultérieure d'une modification du parent.
 - DYN-24 : vérifier gel individuel/global, retour automatique, et conflit
   collaboratif sur deux postes à jour ; aucune écriture silencieuse en conflit.
+
+**Validation :** l'utilisateur confirme les quatre scénarios ci-dessus. Aucun journal d'exécution ou capture n'a été fourni ; la CI est vérifiée séparément. La PR reste distincte de la publication d'une release. Le contrôle collaboratif ciblé ne clôt pas la campagne COLLAB-01 à COLLAB-11.

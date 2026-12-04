@@ -754,7 +754,6 @@ brouillon, non fusionnée.
 collaboratif réussis (run 47308139482), 3 contrats ruban réussis
 (run 47308139535) ; archive source contrôlée. Ces suites peuvent se recouper.
 Pas de clone local ni de Revit disponible.
-**Prochaine action :** recette Revit DYN-21 à DYN-24 sur modèle de test et copie de
-configuration, notamment la publication DWG avec le preset voulu. Ne pas
-mélanger anciennes et nouvelles versions sur un JSON partagé ; ne pas
-fusionner avant recette et CI verte.
+**Recette Revit utilisateur — 4 décembre 2026 :** confirmation explicite de la réussite des quatre scénarios DYN-21 à DYN-24 de la PR #67. Cela valide les surcharges locales, leur persistance après actualisation et réouverture, la publication DWG avec le preset choisi, le retour à l'héritage, les conversions et le scénario collaboratif ciblé. Attestation déclarative de l'utilisateur, sans journal ni capture joints ; ne vaut pas validation de toute la campagne COLLAB-01 à COLLAB-11.
+**CI complémentaire :** les trois workflows Export sont verts sur `0ea6f9e56c9ad7b664fac1f78269f6fa2fb4f393` (runs 47308272909, 47308272953, 47308272968). Aucun changement de code depuis le commit de correction.
+**Prochaine action :** revue finale puis fusion dans `main` après accord utilisateur et contrôle CI de la tête finale. Aucune nouvelle release à ce stade. Ne pas mélanger anciennes et nouvelles versions sur un JSON partagé.

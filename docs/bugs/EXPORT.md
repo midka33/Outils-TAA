@@ -1030,5 +1030,4 @@ prise en charge des champs, profils, options PDF et retour à l'héritage.
 réglages ; ne pas persister les feuilles calculées, ne pas transformer une
 valeur héritée en surcharge et ne pas modifier la vue en cas d'échec de stockage.
 **Tests :** tests dynamiques JSON, conflit collaboratif et branchement WPF ;
-recette DYN-21 à DYN-24 à effectuer dans Revit 2025.4. Le lien avec l'erreur
-« Couleur vraie » doit être confirmé par une publication réelle.
+recette DYN-21 à DYN-24 dans Revit 2025.4 confirmée réussie par l'utilisateur le 4 décembre 2026 (PR #67), y compris le scénario de publication avec le preset sélectionné. Attestation utilisateur sans rapport d'export joint. CI Export, collaborative et ruban verte sur `0ea6f9e56c9ad7b664fac1f78269f6fa2fb4f393`. Correctif validé fonctionnellement, non encore fusionné ni publié.

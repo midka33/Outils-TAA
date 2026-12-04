@@ -8,7 +8,7 @@ Le format suit les principes de *Keep a Changelog*.
 
 ### Correctif Export — 2026-12-04
 
-- Les sous-dossiers automatiques conservent leurs surcharges PDF/DWG, options, destination et nommage sans figer les feuilles (BUG-EXPORT-068). Le retour à l'héritage et les conversions restent explicites. Recette Revit à effectuer.
+- Les sous-dossiers automatiques conservent leurs surcharges PDF/DWG, options, destination et nommage sans figer les feuilles (BUG-EXPORT-068). Le retour à l'héritage et les conversions restent explicites. Recette Revit DYN-21 à DYN-24 confirmée réussie par l'utilisateur le 4 décembre 2026 (PR #67).
 
 ### Validation utilisateur Paramètres — 2026-11-30
 
