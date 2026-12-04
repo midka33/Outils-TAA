@@ -537,9 +537,9 @@ class ExportWindow(forms.WPFWindow):
         panel.ColumnDefinitions.Add(ColumnDefinition(
             Width=GridLength(1, GridUnitType.Star)))
         icon = IconPath(Data=self.FindResource(icon_key),
-                        Stroke=self.FindResource(brush_key),
                         StrokeThickness=1.5, Width=16, Height=16,
                         Stretch=Stretch.Uniform)
+        icon.Stroke = self.FindResource(brush_key)
         label = TextBlock(Text=text, FontSize=12,
                           VerticalAlignment=VerticalAlignment.Center,
                           TextTrimming=TextTrimming.CharacterEllipsis,
@@ -598,13 +598,14 @@ class ExportWindow(forms.WPFWindow):
         """Nom prioritaire ; deux emplacements de format à droite."""
         text = "{0} — {1}".format(item.sheet_number or "", item.sheet_name or "")
         formats = formats_for(settings)
-        panel = self._node_header(text, "TaaSheetIcon")
+        panel = self._node_header(text, "TaaSheetIcon", brush_key="TaaSecondary")
         label = panel.Children[1]
         if str(item.unique_id) in getattr(self, "_revision_sheet_ids", set()):
-            label.Foreground = self.FindResource("TaaDwg")
+            label.Foreground = self.PublicationTree.FindResource("ExportRevisionBlue")
         for index, name in enumerate(("PDF", "DWG")):
             panel.ColumnDefinitions.Add(ColumnDefinition(Width=GridLength(34)))
-            color = self.FindResource("TaaPdf" if name == "PDF" else "TaaDwg")
+            color = self.PublicationTree.FindResource(
+                "ExportPdfBadge" if name == "PDF" else "ExportRevisionBlue")
             badge = Border(Width=30, Height=15, CornerRadius=CornerRadius(2),
                            BorderThickness=Thickness(1), BorderBrush=color,
                            VerticalAlignment=VerticalAlignment.Center,
