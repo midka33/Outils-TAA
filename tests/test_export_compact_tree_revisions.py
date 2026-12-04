@@ -56,3 +56,33 @@ def test_explorer_always_starts_closed():
     assert 'state.get("visible"' not in source
     assert 'state.get("width", 310)' in source
     assert 'json.dump({"width": self._last_width}' in source
+
+
+def test_compact_tree_renders_drop_indicator_without_changing_row_height():
+    root = ET.parse(str(PANEL / "ui.xaml")).getroot()
+    ns = "{http://schemas.microsoft.com/winfx/2006/xaml/presentation}"
+    xname = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"
+    tree = next(n for n in root.iter(ns+"TreeView") if n.get(xname) == "PublicationTree")
+    style = next(n for n in tree.iter(ns+"Style") if n.get("TargetType") == "{x:Type TreeViewItem}")
+    assert any(n.get("Property") == "BorderThickness" and n.get("Value") == "0"
+               for n in style.findall(ns+"Setter"))
+    template = next(n for n in style.iter(ns+"ControlTemplate")
+                    if n.get("TargetType") == "{x:Type TreeViewItem}")
+    grid = template.find(ns+"Grid")
+    assert grid.find(ns+"Grid.RowDefinitions")[0].get("Height") == "22"
+    indicator = next(n for n in grid if n.get(xname) == "DropIndicator")
+    assert indicator.get("Grid.Row") == "0"
+    assert indicator.get("Grid.ColumnSpan") == "2"
+    assert indicator.get("BorderBrush") == "{TemplateBinding BorderBrush}"
+    assert indicator.get("BorderThickness") == "{TemplateBinding BorderThickness}"
+    assert indicator.get("IsHitTestVisible") == "False"
+    header = next(n for n in grid if n.get(xname) == "PART_Header")
+    assert list(grid).index(indicator) > list(grid).index(header)
+    # Contrat avec le gestionnaire canonique : pas de logique de dépôt dupliquée.
+    manager = (PANEL / "services/publication_tree_drag_drop.py").read_text(encoding="utf-8")
+    assert "node.BorderBrush = self.DROP_BRUSH" in manager
+    assert "node.BorderThickness = Thickness(0, 2, 0, 0)" in manager
+    assert "node.BorderThickness = Thickness(0, 0, 0, 2)" in manager
+    assert "node.BorderThickness = Thickness(2, 2, 2, 2)" in manager
+    assert "ClearValue(TreeViewItem.BorderBrushProperty)" in manager
+    assert "ClearValue(TreeViewItem.BorderThicknessProperty)" in manager
