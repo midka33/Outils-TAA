@@ -1031,3 +1031,40 @@ réglages ; ne pas persister les feuilles calculées, ne pas transformer une
 valeur héritée en surcharge et ne pas modifier la vue en cas d'échec de stockage.
 **Tests :** tests dynamiques JSON, conflit collaboratif et branchement WPF ;
 recette DYN-21 à DYN-24 dans Revit 2025.4 confirmée réussie par l'utilisateur le 4 décembre 2026 (PR #67), y compris le scénario de publication avec le preset sélectionné. Attestation utilisateur sans rapport d'export joint. CI Export, collaborative et ruban verte sur `0ea6f9e56c9ad7b664fac1f78269f6fa2fb4f393`. Correctif validé fonctionnellement et fusionné dans main le 4 décembre 2026 (PR #67, `45ab734f3f39d99002331100ce9b8ba18740f670`), non encore publié.
+
+
+### BUG-EXPORT-069 — Indicateur de dépôt invisible dans l'arbre compact
+
+**Symptôme :** retour utilisateur Revit 2025.4 sur PR #68, 4 décembre 2026 :
+le glisser-déposer fonctionne mais le repère visuel de destination a disparu.
+**Cause racine confirmée dans le code :** le nouveau ControlTemplate du
+TreeViewItem ne consomme plus BorderBrush et BorderThickness, alors que
+PublicationTreeDragDrop._show_drop_indicator les renseigne et les efface.
+**Correction :** bordure superposée à la seule ligne d'en-tête (22 DIP),
+avec TemplateBinding sur ces deux propriétés, épaisseur par défaut nulle et
+IsHitTestVisible=False. Aucun changement de la logique de déplacement.
+**Règle préventive :** lors du remplacement d'un template WPF, contrôler
+les propriétés réellement pilotées par les gestionnaires existants et
+les raccordements visuels ; une bordure de dépôt ne doit pas changer
+les zones de clic ni la géométrie des lignes.
+**Anti-régression :** test_export_compact_tree_revisions.py contrôle le
+contrat XAML et les trois modes du gestionnaire. Recette Revit requise :
+trait au-dessus/au-dessous, contour du dossier cible, disparition après
+dépôt/annulation, dossier ouvert et fermé, absence de saut de ligne.
+
+
+**Validation Revit utilisateur — 4 décembre 2026 :** les cinq contrôles
+ciblés de BUG-EXPORT-069 sont déclarés OK : indicateurs orange avant et
+après une mise en page, contour orange du dossier de destination,
+disparition après dépôt ou annulation, hauteur des lignes inchangée.
+Recette sur la version de branche communiquée `81d98113562dbd65bd999f5eb7cfe3282d812226`,
+sur attestation utilisateur sans capture ou journal joint ; pas de
+confirmation distincte des cas dossier ouvert/fermé. Les douze contrôles
+précédents et ce complément permettent de valider fonctionnellement la PR #68.
+CI verte sur ce SHA : Export (47316258237), collaboratif (47316258245),
+ruban (47316258403). Aucun changement de code dans la présente mise à jour.
+Accord explicite de fusion donné par l'utilisateur le 4 décembre 2026.
+Intégration dans main autorisée, sans nouvelle release ni changement de version.
+CI du SHA `c821a90b33c7c0f994ecb1ea43ef47d175eeb422` entièrement verte :
+Export 47316892450, collaboratif 47316892304, ruban 47316892366.
+La fusion effective sera attestée par l'état GitHub de la PR #68.
