@@ -27,6 +27,12 @@ class ExportService(object):
             .ToElements()
         )
 
+    def latest_active_revision_sheet_ids(self, sheets):
+        """Feuilles de la dernière révision non émise, selon la séquence Revit."""
+        from Autodesk.Revit.DB import Revision
+        return _latest_active_revision_sheet_ids(
+            self.document, sheets, Revision.GetAllRevisionIds(self.document))
+
     def build_publication_items(self, sheets, parameter_name=None,
                                 parameter_value=None):
         """Transforme les feuilles sélectionnées en modèles de publication."""
@@ -69,3 +75,18 @@ class ExportService(object):
             parameter_name,
             parameter_value
         )
+
+
+def _latest_active_revision_sheet_ids(document, sheets, ordered_revision_ids):
+    """Sélection pure, avec doubles API possibles ; aucun accès en écriture."""
+    target = None
+    for revision_id in reversed(list(ordered_revision_ids)):
+        revision = document.GetElement(revision_id)
+        if revision is not None and not revision.Issued:
+            target = revision_id.Value
+            break
+    if target is None:
+        return set()
+    return set(str(sheet.UniqueId) for sheet in sheets
+               if sheet is not None and any(
+                   rid.Value == target for rid in sheet.GetAllRevisionIds()))
