@@ -1,5 +1,14 @@
 # Roadmap Outils TAA
 
+## Livraison v1.6.0 — 4 décembre 2026
+
+- [x] PR #64–66 : Paramètres, deux commandes et recette utilisateur.
+- [x] PR #67 : surcharges des sous-dossiers automatiques, recette utilisateur.
+- [x] PR #68 : arborescence compacte, révision active, panneau masqué et repères de dépôt, recette utilisateur.
+- [ ] Publication v1.6.0 : vérifier CI, tag et cinq assets ; recette ZIP Windows et SMB multi-postes restent nécessaires.
+
+[Préparation v1.6.0](docs/release/Preparation_v1.6.0.md).
+
 ## Paramètres — état au 30 novembre 2026
 
 - [x] Panneau pyRevit dédié avec deux boutons indépendants : **Numéroter les pièces** et **Modifier le texte** ; code fusionné dans `main` (PR #64).
