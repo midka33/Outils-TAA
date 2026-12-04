@@ -9,7 +9,8 @@ from dwg_ui_session import capture
 from taa_ui_theme import apply_theme
 from System import Guid
 from System.Windows import FontWeights, Thickness, VerticalAlignment, HorizontalAlignment, Visibility
-from System.Windows.Controls import TreeViewItem, TextBlock, StackPanel, Orientation, Grid, ContextMenu, MenuItem
+from System.Windows.Controls import TreeViewItem, TextBlock, StackPanel, Orientation, Grid, ContextMenu, MenuItem, ColumnDefinition, Border
+from System.Windows import GridLength, GridUnitType, TextTrimming, CornerRadius
 from System.Windows.Media import Stretch
 from System.Windows.Shapes import Path as IconPath
 
@@ -57,6 +58,8 @@ class ExportWindow(forms.WPFWindow):
         self.storage_context = storage_context
         self.session_carnets = []
         self.current_project_unique_ids = set()
+        self._highlight_revisions = False
+        self._revision_sheet_ids = set()
         self._loading_settings = False
         self._loading_profile = False
         self._folders = []
@@ -403,6 +406,8 @@ class ExportWindow(forms.WPFWindow):
         self._folders = self.controller.list_folders()
         current_sheets = self.controller.export_service.get_sheets()
         self._available_sheets = list(current_sheets)
+        if getattr(self, "_highlight_revisions", False):
+            self._refresh_revision_highlight()
         self.current_project_unique_ids = set(
             str(sheet.UniqueId) for sheet in current_sheets
             if sheet is not None and getattr(sheet, "UniqueId", None))
@@ -470,9 +475,10 @@ class ExportWindow(forms.WPFWindow):
         def populate(kind, value, node, visited):
             key = "{0}:{1}".format(kind, getattr(value, "id", ""))
             if key in visited:
-                return
+                return 0
             visited = set(visited)
             visited.add(key)
+            count = 0
 
             for child_kind, child_value in container_children(value.id):
                 if child_kind == "FOLDER":
@@ -480,7 +486,7 @@ class ExportWindow(forms.WPFWindow):
                 else:
                     child_node = self._make_carnet_node(child_value)
                 node.Items.Add(child_node)
-                populate(
+                count += populate(
                     child_kind,
                     child_value,
                     child_node,
@@ -500,6 +506,10 @@ class ExportWindow(forms.WPFWindow):
                         self._resolve_settings(value),
                     )
                     node.Items.Add(child)
+                    count += 1
+            if hasattr(self, "_set_folder_count"):
+                self._set_folder_count(node, value.name, count)
+            return count
 
         # Les dossiers publiables peuvent eux aussi être à la racine.
         # Lorsqu'un dossier ordinaire hors « Général » reçoit sa première
@@ -521,22 +531,30 @@ class ExportWindow(forms.WPFWindow):
 
     def _node_header(self, text, icon_key, bold=False,
                      brush_key="TaaAccentPressed"):
-        """Pictogrammes vectoriels sans dépendance à une police d'icônes."""
-        panel = StackPanel(Orientation=Orientation.Horizontal)
-        icon = IconPath()
-        icon.Data = self.FindResource(icon_key)
-        icon.Stroke = self.FindResource(brush_key)
-        icon.StrokeThickness = 1.5
-        icon.Width = 20
-        icon.Height = 20
-        icon.Margin = Thickness(0, 0, 8, 0)
-        label = TextBlock(Text=text)
-        label.VerticalAlignment = VerticalAlignment.Center
+        """En-tête compact, étiré et tronqué sans modifier les tags WPF."""
+        panel = Grid(Height=22)
+        panel.ColumnDefinitions.Add(ColumnDefinition(Width=GridLength(20)))
+        panel.ColumnDefinitions.Add(ColumnDefinition(
+            Width=GridLength(1, GridUnitType.Star)))
+        icon = IconPath(Data=self.FindResource(icon_key),
+                        Stroke=self.FindResource(brush_key),
+                        StrokeThickness=1.5, Width=16, Height=16,
+                        Stretch=Stretch.Uniform)
+        label = TextBlock(Text=text, FontSize=12,
+                          VerticalAlignment=VerticalAlignment.Center,
+                          TextTrimming=TextTrimming.CharacterEllipsis,
+                          ToolTip=text)
         if bold:
             label.FontWeight = FontWeights.SemiBold
+        Grid.SetColumn(label, 1)
         panel.Children.Add(icon)
         panel.Children.Add(label)
         return panel
+
+    def _set_folder_count(self, node, name, count):
+        label = node.Header.Children[1]
+        label.Text = "{0} ({1})".format(name, count)
+        label.ToolTip = label.Text
 
     def _make_folder_node(self, folder):
         node = TreeViewItem()
@@ -577,28 +595,63 @@ class ExportWindow(forms.WPFWindow):
         return node
 
     def _sheet_header(self, item, settings):
-        """Affiche les formats effectifs sur des pictogrammes de feuille."""
+        """Nom prioritaire ; deux emplacements de format à droite."""
         text = "{0} — {1}".format(item.sheet_number or "", item.sheet_name or "")
         formats = formats_for(settings)
-        if not formats:
-            panel = self._node_header(text, "TaaSheetIcon")
-            panel.ToolTip = "Aucun format activé"
-            return panel
-        panel = StackPanel(Orientation=Orientation.Horizontal)
-        for name in formats:
+        panel = self._node_header(text, "TaaSheetIcon")
+        label = panel.Children[1]
+        if str(item.unique_id) in getattr(self, "_revision_sheet_ids", set()):
+            label.Foreground = self.FindResource("TaaDwg")
+        for index, name in enumerate(("PDF", "DWG")):
+            panel.ColumnDefinitions.Add(ColumnDefinition(Width=GridLength(34)))
             color = self.FindResource("TaaPdf" if name == "PDF" else "TaaDwg")
-            badge = Grid(Width=24, Height=28, Margin=Thickness(0, 0, 6, 0))
-            icon = IconPath(Data=self.FindResource("TaaFormatSheetIcon"), Stroke=color,
-                            StrokeThickness=1.5, Width=24, Height=28, Stretch=Stretch.Uniform)
-            label = TextBlock(Text=name, FontSize=7, FontWeight=FontWeights.Bold,
-                              Foreground=color, VerticalAlignment=VerticalAlignment.Center,
-                              HorizontalAlignment=HorizontalAlignment.Center, Margin=Thickness(0, 11, 0, 0))
-            badge.Children.Add(icon)
-            badge.Children.Add(label)
+            badge = Border(Width=30, Height=15, CornerRadius=CornerRadius(2),
+                           BorderThickness=Thickness(1), BorderBrush=color,
+                           VerticalAlignment=VerticalAlignment.Center,
+                           IsHitTestVisible=False)
+            badge.Child = TextBlock(Text=name, FontSize=10,
+                                    FontWeight=FontWeights.SemiBold,
+                                    Foreground=color,
+                                    VerticalAlignment=VerticalAlignment.Center,
+                                    HorizontalAlignment=HorizontalAlignment.Center)
+            badge.Visibility = (Visibility.Visible if name in formats
+                                else Visibility.Hidden)
+            Grid.SetColumn(badge, index + 2)
             panel.Children.Add(badge)
-        panel.Children.Add(TextBlock(Text=text, VerticalAlignment=VerticalAlignment.Center))
-        panel.ToolTip = " + ".join(formats)
+        panel.ToolTip = " + ".join(formats) or "Aucun format activé"
         return panel
+
+    def _refresh_revision_highlight(self):
+        self._revision_sheet_ids = set()
+        try:
+            self._revision_sheet_ids = (
+                self.controller.export_service.latest_active_revision_sheet_ids(
+                    self._available_sheets))
+            self.RevisionHighlightCheckBox.ToolTip = (
+                "Dernière révision non émise selon la séquence Revit ; "
+                "{0} mise(s) en page concernée(s).".format(
+                    len(self._revision_sheet_ids)))
+        except Exception as exc:
+            script.get_logger().exception("Lecture des révisions impossible")
+            self.RevisionHighlightCheckBox.ToolTip = (
+                "Révisions indisponibles : {0}".format(exc))
+
+    def RevisionHighlight_Changed(self, sender, args):
+        if not hasattr(self, "_available_sheets"):
+            return
+        self._highlight_revisions = bool(sender.IsChecked)
+        if self._highlight_revisions:
+            self._refresh_revision_highlight()
+        else:
+            self._revision_sheet_ids = set()
+        # Modifier les en-têtes seuls : ni sélection, ni expansion, ni JSON.
+        def refresh(nodes):
+            for node in nodes:
+                tag = node.Tag
+                if tag and tag[0] == "SHEET":
+                    node.Header = self._sheet_header(tag[1], self._resolve_settings(tag[2]))
+                refresh(node.Items)
+        refresh(self.PublicationTree.Items)
 
     def _update_publication_overview(self):
         """Actualise les formats et le périmètre sans reconstruire la sélection."""
