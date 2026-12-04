@@ -107,6 +107,8 @@
               <Style TargetType="{x:Type TreeViewItem}">
                 <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
                 <Setter Property="Background" Value="Transparent"/>
+                <Setter Property="BorderBrush" Value="Transparent"/>
+                <Setter Property="BorderThickness" Value="0"/>
                 <Setter Property="Foreground" Value="{DynamicResource TaaText}"/>
                 <Setter Property="Padding" Value="0"/>
                 <Setter Property="Template">
@@ -139,6 +141,12 @@
                           </ToggleButton.Template>
                         </ToggleButton>
                         <ContentPresenter x:Name="PART_Header" Grid.Column="1" ContentSource="Header" HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        <!-- Le gestionnaire de glisser-deposer pilote ces deux proprietes.
+                             Superposition sans effet sur la geometrie ni la souris. -->
+                        <Border x:Name="DropIndicator" Grid.Row="0" Grid.ColumnSpan="2"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                IsHitTestVisible="False"/>
                         <ItemsPresenter x:Name="ItemsHost" Grid.Row="1" Grid.Column="1"/>
                       </Grid>
                       <ControlTemplate.Triggers>
