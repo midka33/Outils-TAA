@@ -12,6 +12,31 @@
 
 **Recette prioritaire :** repartir d'une copie antérieure aux détails attachés TAA - Cotations ; sélectionner Niveau 1 / Groupe 1 / 4 pièces ; vérifier le marqueur 2026-11-13-group-room-boundary-03, les valeurs locales (pas de cote sur deux pièces), deux orientations lorsque possibles, nus finis, repères utiles, groupe de modèle intact, détails attachés puis relance et autre occurrence. Ensuite appartement 24/24 et loggias 2238/2240, étiquetage hors groupe 44/44 et groupes 8/8, plusieurs vues, contrôle des autres modules. Ne pas supprimer le groupe modèle et arrêter immédiatement si crash.
 
+## Recette utilisateur Revit 2025.4 — PR #70, 4 décembre 2026
+
+Version annoncée : 1.7.0-beta.1, SHA de branche communiqué `bdd02432763e8d704cbdf71abac9cf538f97dda2`.
+Retour explicite utilisateur : **16 OK, 1 KO, 2 NT sur 19 critères**. Aucun journal ou capture joint ; SHA installé non confirmé indépendamment.
+
+| Cotation automatique | Résultat |
+|---|---|
+| Groupe 1, quatre pièces : valeurs exactes | OK |
+| Aucune cote mesurant plusieurs pièces (BUG-COMMON-032) | OK |
+| Deux orientations distinctes lorsque la géométrie le permet | KO |
+| Nus finis et positionnement | OK |
+| Création des groupes de détails attachés | OK |
+| Relance sans doublons | OK |
+| Réutilisation sur autre occurrence | OK |
+| Appartement hors groupe : 24 cotes / 12 pièces | NT |
+| Loggias 2238 et 2240 : références et valeurs | NT |
+
+Étiquetage : **5/5 OK** (hors groupe, en groupe, autre occurrence, relance sans doublons, plusieurs vues).
+Non-régression v1.6.0 : **5/5 OK** (Export PDF/DWG et arbre compact, Calculs, Numéroter les pièces, Modifier le texte, Plans de vente).
+BUG-COMMON-032 : validé sur le groupe témoin pour l'exactitude des mesures, sans extrapolation aux autres géométries. Étiquetage validé dans le périmètre de la campagne. Cotation non définitivement validée ; orientation(s) manquante(s) ou non distincte(s) à caractériser (BUG-COMMON-033). Deux scénarios hors groupe restent non testés.
+
+Analyse statique : GenericDimensions._room_boundary_candidates filtre encore les candidats de secours sur l'existence de length_references natives d'extrémités du mur entier, alors que _create_proxies construit ensuite ses références locales à partir du segment fini. Des limites pertinentes peuvent être perdues avant ce calcul. Le seuil de 30° et le filtrage/placement ultérieur peuvent aussi limiter le résultat. Ce sont des pistes, pas une cause racine confirmée pour le cas utilisateur. Demander capture du Groupe 1 (pièces concernées et cotes) et rapport complet de la première création, pas seulement la relance qui réutilise les détails existants. Ne pas abaisser le seuil angulaire ni réintroduire de références de mur entier sans preuve.
+
+CI du SHA communiqué : quatre workflows verts (Annotations 47322483741, Export 47322483827, Calculs 47322483742, Plans de vente 47322483733). Mise à jour documentaire uniquement ; aucun correctif de code ni nouveau test Revit exécuté ici. Maintenir PR #70 en brouillon, livraison commune des deux outils après résolution et recette complète ; main et v1.6.0 non modifiés.
+
 ## Historique de la bêta d'origine (non contractuel)
 
 Les états et recettes ci-dessous datent des itérations précédentes ; la synthèse ci-dessus prévaut en cas de divergence.
