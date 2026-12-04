@@ -247,3 +247,27 @@ def test_repository_source_routes_direct_mutators_through_mutate():
             and call.func.attr == "_mutate"
             for call in calls
         ), node.name
+
+def test_dynamic_group_settings_respect_shared_revision(tmp_path):
+    from publication_source import PublicationSource
+    from publication_settings import PublicationSettings
+    from dynamic_sheet_groups import group_identifier
+
+    alice = shared_repository(tmp_path)
+    parent = PublicationSet(
+        "PRO", source=PublicationSource(PublicationSource.DYNAMIC,
+                                        "Phase", "PRO", "Groupe"),
+        set_id="pro", persistent=True, folder_id="default")
+    alice.save(parent)
+    bob = shared_repository(tmp_path)
+    bob.list_all()
+    group = PublicationSet("A", set_id=group_identifier("pro", "A"),
+                           folder_id="pro", persistent=False)
+    group.dynamic_virtual = True
+    group.dynamic_group_key = "A"
+    alice.save_dynamic_group_settings(group, PublicationSettings(pdf_enabled=False))
+    with pytest.raises(ConcurrentModificationError):
+        bob.save_dynamic_group_settings(group, PublicationSettings(dwg_enabled=False))
+    bob.refresh()
+    assert bob.get("pro").source.group_settings[group.id] == {"pdf_enabled": False}
+    assert bob.get(group.id) is None

@@ -1996,3 +1996,15 @@ Revit 2025.4 à contrôler avant fusion.
 
 
 **Précision du placement « À propos » (17 novembre 2026) :** le besoin final concerne la position du panneau relativement aux autres modules, pas l'ancrage à une extrémité de l'écran. « À propos / Informations » doit être **en premier à gauche**, devant Calculs, Export et Plans de vente. Le tab `OutilsTAA.tab/bundle.yaml` contient un ordre explicite avec directive `[beforeall:]`. Les nouveaux modules devront être ajoutés à cette liste. L'icône À propos utilise le même fond orange exact `#FD8B5A` que Plans de vente. Vérifier après rechargement de pyRevit.
+
+## Réglages des sous-dossiers automatiques — BUG-EXPORT-068
+
+Les sous-dossiers générés par un paramètre Revit héritent des réglages de leur
+parent, mais peuvent aussi recevoir des surcharges locales : PDF, DWG, options
+avancées PDF, profils, destination et nommage. Une valeur locale False est une
+désactivation explicite ; None signifie hériter. Le choix explicite de la
+configuration DWG vide utilise les réglages Revit par défaut pour ce groupe.
+Les autres paramètres restent hérités. « Revenir à l'héritage » efface uniquement
+les surcharges de ce groupe. Les feuilles restent recalculées depuis Revit avant
+aperçu et publication, sans conversion en dossier manuel. Un preset DWG supprimé
+continue à produire une erreur explicite, jamais un remplacement silencieux.

@@ -733,3 +733,20 @@ L'utilisateur confirme que les feuilles se mettent bien à jour ; ne pas ouvrir 
 **Tag GitHub :** `v1.5.0` créé et vérifié sur **le même SHA `b14ec914cc27e47c13561c54a1f9a841cb07ff10`** (comparaison avec main : identique). Le workflow publie automatiquement la release GitHub sur main uniquement après sa propre validation. **Limite de vérification de cette session :** l'outil connecté confirme le tag et le manifeste, mais ne permet pas de lister directement les six actifs de la page de release ; ne pas inventer leur contrôle indépendant. Confirmer le ZIP, le CMD, `SHA256SUMS.txt` et les trois tutoriels sur https://github.com/midka33/Outils-TAA/releases/tag/v1.5.0 avant déploiement de masse.
 
 **Recettes restant à effectuer :** test de l'installateur CMD sur un poste Windows, deux postes concurrents en stockage SMB collaboratif, cas complexes de groupes Revit. Aucune suppression des anciennes releases ou des branches métiers.
+
+## Export — surcharges des sous-dossiers automatiques (4 décembre 2026)
+
+**Branche :** `fix/export-dynamic-group-settings` ; base main
+`1ad7502443b2bc098b07e848d45e89de008a605c`. Correctif destiné à une PR en
+brouillon, sans fusion ni nouvelle release.
+**Constat utilisateur :** les réglages de PRO sont conservés, mais ceux de
+04 ELEVATIONS reviennent à l'héritage ; le preset DWG affiché PDV_Repérage
+diffère de Couleur vraie utilisé par l'export.
+**Implémentation :** BUG-EXPORT-068, surcharges indépendantes par ID de groupe
+dans la source du parent, restauration au recalcul, passage par la mutation
+collaborative, conservation au gel et retour volontaire à l'héritage.
+Aucune modification de la règle de calcul des feuilles ni de l'API native DWG.
+Documentation Export, dossiers dynamiques, registre et changelog actualisés.
+**Tests :** tests de non-régression ajoutés ; exécution CI à vérifier sur la
+tête de la PR (pas de clone local disponible). Recette Revit DYN-21 à DYN-24
+non exécutée. Ne pas fusionner avant recette et CI verte.

@@ -957,6 +957,13 @@ class ExportWindow(forms.WPFWindow):
             return
         if self._selected_set is None or self._selected_set.publication_settings is None:
             return
+        if getattr(self._selected_set, "dynamic_virtual", False):
+            settings = self._selected_set.publication_settings.copy()
+            for field in self.INHERITABLE_FIELDS:
+                setattr(settings, field, None)
+            if self._save_dynamic_group_settings(self._selected_set, settings):
+                self._load_selected_settings()
+            return
         settings = self._selected_set.publication_settings
         for field in self.INHERITABLE_FIELDS:
             setattr(settings, field, None)
@@ -1037,14 +1044,46 @@ class ExportWindow(forms.WPFWindow):
         settings.separate_format_subfolders = bool(
             effective.separate_format_subfolders)
 
+    def _save_dynamic_group_settings(self, target, settings):
+        """Enregistre les surcharges du groupe sans figer son contenu."""
+        parent = self._folder_for_set(target)
+        if parent is None:
+            forms.alert("Le dossier parent a changé. Actualisez Export.", title="Export")
+            self._load_selected_settings()
+            return False
+        try:
+            ok, values = self._execute_storage_action(
+                lambda: self.controller.save_dynamic_group_settings(target, settings),
+                "enregistrer les réglages du sous-dossier automatique")
+        except ValueError as exc:
+            forms.alert(str(exc), title="Export")
+            ok = False
+        if not ok:
+            # L'objet affiché n'a pas été modifié avant la réussite de l'écriture.
+            self._load_selected_settings()
+            return False
+        parent.source.group_settings = values
+        target.publication_settings = settings
+        target.output_directory = settings.output_directory
+        return True
+
     def _save_selected_field(self, field):
         if (self._selected_set is None or self._loading_settings
-                or getattr(self._selected_set, "dynamic_virtual", False)
                 or field not in self.INHERITABLE_FIELDS):
             return
         settings = self._selected_set.publication_settings or PublicationSettings()
+        virtual = getattr(self._selected_set, "dynamic_virtual", False)
+        if virtual:
+            settings = settings.copy()
         self._freeze_legacy_format_folder_setting(self._selected_set, settings, field)
-        setattr(settings, field, self._control_value(field))
+        value = self._control_value(field)
+        # Une configuration DWG vide choisie explicitement utilise les défauts
+        # Revit ; None reste réservé à l'héritage dans un groupe automatique.
+        if virtual and field == "dwg_setup_name" and value is None:
+            value = ""
+        setattr(settings, field, value)
+        if virtual and not self._save_dynamic_group_settings(self._selected_set, settings):
+            return
         self._selected_set.publication_settings = settings
         self._selected_set.output_directory = settings.output_directory
         if self._selected_set.persistent:
@@ -1082,10 +1121,12 @@ class ExportWindow(forms.WPFWindow):
         self._load_folder_settings()
 
     def _apply_profile_values(self, values):
-        if (not values or self._selected_set is None
-                or getattr(self._selected_set, "dynamic_virtual", False)):
+        if not values or self._selected_set is None:
             return False
+        virtual = getattr(self._selected_set, "dynamic_virtual", False)
         settings = self._selected_set.publication_settings or PublicationSettings()
+        if virtual:
+            settings = settings.copy()
         settings.pdf_enabled = bool(values.get("pdf_enabled", True))
         settings.pdf_quality = values.get("pdf_quality") or 300
         for field, default in pdf_defaults().items():
@@ -1098,6 +1139,8 @@ class ExportWindow(forms.WPFWindow):
         for folder_field in ("separate_carnet_subfolder", "separate_format_subfolders"):
             if values.get(folder_field) is not None:
                 setattr(settings, folder_field, bool(values[folder_field]))
+        if virtual and not self._save_dynamic_group_settings(self._selected_set, settings):
+            return False
         self._selected_set.publication_settings = settings
         # Un profil ancien peut ne pas contenir les deux réglages de dossiers.
         # Montrer les valeurs héritées réelles, pas des valeurs locales None.
@@ -1198,8 +1241,15 @@ class ExportWindow(forms.WPFWindow):
         if not dialog.result:
             return
         settings = target.publication_settings or PublicationSettings()
+        virtual = getattr(target, "dynamic_virtual", False)
+        if virtual:
+            settings = settings.copy()
         for field, value in dialog.result.items():
             setattr(settings, field, value)
+        if virtual:
+            if self._save_dynamic_group_settings(target, settings):
+                self._load_selected_settings()
+            return
         target.publication_settings = settings
         if self._selected_kind == "FOLDER":
             ok, _ = self._execute_storage_action(

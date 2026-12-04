@@ -6,6 +6,10 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+### Correctif Export — 2026-12-04
+
+- Les sous-dossiers automatiques conservent leurs surcharges PDF/DWG, options, destination et nommage sans figer les feuilles (BUG-EXPORT-068). Le retour à l'héritage et les conversions restent explicites. Recette Revit à effectuer.
+
 ### Validation utilisateur Paramètres — 2026-11-30
 
 - L'utilisateur confirme avoir testé et validé l'ensemble des scénarios Revit de **Numéroter les pièces** et **Modifier le texte**, y compris les points précédemment ouverts dans la recette. Attestation fonctionnelle enregistrée ; aucune nouvelle exécution automatique n'est déduite de cette confirmation.
