@@ -168,3 +168,16 @@ dépôt ou annulation, dossiers ouverts/fermés et absence de saut de ligne.
 Les autres contrôles utilisateur du 4 décembre restent acquis sur le SHA
 précédent ; le glisser-déposer visuel n'est plus considéré validé.
 Ne pas fusionner avant confirmation de ce correctif.
+
+
+**Validation Revit utilisateur — 4 décembre 2026 :** les cinq contrôles
+ciblés de BUG-EXPORT-069 sont déclarés OK : indicateurs orange avant et
+après une mise en page, contour orange du dossier de destination,
+disparition après dépôt ou annulation, hauteur des lignes inchangée.
+Recette sur la version de branche communiquée `81d98113562dbd65bd999f5eb7cfe3282d812226`,
+sur attestation utilisateur sans capture ou journal joint ; pas de
+confirmation distincte des cas dossier ouvert/fermé. Les douze contrôles
+précédents et ce complément permettent de valider fonctionnellement la PR #68.
+CI verte sur ce SHA : Export (47316258237), collaboratif (47316258245),
+ruban (47316258403). Aucun changement de code dans la présente mise à jour.
+PR toujours Draft, non fusionnée ; accord de fusion attendu.
