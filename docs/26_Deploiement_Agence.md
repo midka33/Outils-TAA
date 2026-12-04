@@ -4,7 +4,7 @@
 **Statut :** méthode effectivement utilisée dans l'agence, rapportée par l'utilisateur ; procédure de fiabilisation ci-dessous à appliquer/contrôler poste par poste.  
 **Périmètre :** Outils TAA, Revit 2025.4, pyRevit installé sur chaque poste.
 
-**Point de version (30/11/2026) :** le panneau **Paramètres** (Numéroter les pièces / Modifier le texte) est présent dans `main` depuis la PR #64 mais **absent du tag `v1.5.0`**. L'utilisateur déclare la recette fonctionnelle Revit entièrement testée et validée. Avant remplacement de la copie serveur en production, vérifier néanmoins les artefacts de la version candidate et décider explicitement du déploiement ; validation fonctionnelle et publication d'une release sont deux jalons distincts. Guide : [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
+**Point de version (04/12/2026) :** le panneau **Paramètres** (Numéroter les pièces / Modifier le texte) est présent dans `main` depuis la PR #64 mais **absent du tag `v1.5.0`** ; il est inclus dans la livraison v1.6.0. Pour Export, ne pas mélanger les deux versions sur un même JSON collaboratif. L'utilisateur déclare la recette fonctionnelle Revit entièrement testée et validée. Avant remplacement de la copie serveur en production, vérifier néanmoins les artefacts de la version candidate et décider explicitement du déploiement ; validation fonctionnelle et publication d'une release sont deux jalons distincts. Guide : [`29_Parametres_Pieces.md`](29_Parametres_Pieces.md).
 
 ## 1. Architecture retenue
 
@@ -24,7 +24,7 @@ Poste C : Revit + pyRevit ──► emplacement réseau commun
 
 Les mises à jour ne nécessitent **pas** de recopier l'extension ni d'exécuter un installateur sur chaque poste : l'administrateur du partage remplace le dossier commun sur le serveur. Le remplacement des fichiers n'entraîne pas un rechargement automatique garanti dans les sessions Revit déjà ouvertes.
 
-L'installateur CMD livré avec les releases reste une **méthode alternative** de distribution, notamment pour un poste isolé ; il n'est **pas** le flux de déploiement courant de l'agence. Les notes d'installation des releases passées restent des documents historiques exacts pour leurs livrables.
+L'installateur CMD des anciennes releases reste une **méthode alternative** de distribution, notamment pour un poste isolé ; il n'est **pas** le flux de déploiement courant de l'agence. Les notes d'installation des releases passées restent des documents historiques exacts pour leurs livrables.
 
 ## 2. Première configuration d'un poste
 
@@ -50,7 +50,7 @@ L'installateur CMD livré avec les releases reste une **méthode alternative** d
 - prévenir les utilisateurs que les sessions Revit ouvertes peuvent conserver des scripts en mémoire tout en accédant à des fichiers modifiés : **ne pas promettre une bascule à chaud** ;
 - demander un redémarrage de Revit sur les postes avant de reprendre les commandes.
 
-**Contrôle après publication :** sur un poste pilote puis sur les postes concernés, vérifier le ruban, l'ouverture des fenêtres **Export**, **Calculs des pièces**, **Plans de vente**, et rejouer une opération représentative des modules réellement utilisés (par exemple un export PDF/DWG sur une maquette de test). Consigner la version exacte, la version de pyRevit, le résultat et les éventuels écarts.
+**Contrôle après publication :** sur un poste pilote puis sur les postes concernés, vérifier le ruban, l'ouverture des fenêtres **Export**, **Calculs des pièces**, **Plans de vente**, **Numéroter les pièces** et **Modifier le texte**, et rejouer une opération représentative des modules réellement utilisés (par exemple un export PDF/DWG sur une maquette de test). Consigner la version exacte, la version de pyRevit, le résultat et les éventuels écarts.
 
 **Retour arrière :** si un défaut est constaté, interrompre l'utilisation de l'extension, restaurer le dossier de sauvegarde, faire redémarrer Revit et retester. Ne pas modifier les maquettes de production pour diagnostiquer un problème de déploiement.
 
