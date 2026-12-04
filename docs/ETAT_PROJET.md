@@ -811,7 +811,11 @@ Correction implémentée dans le template compact : superposition d'une
 bordure limitée à l'en-tête, liée à BorderBrush et BorderThickness du
 TreeViewItem ; pas d'impact sur les zones de dépôt, la hauteur, la sélection,
 les réglages ni la publication. Test de contrat ajouté dans
-tests/test_export_compact_tree_revisions.py. CI de la correction à contrôler.
+tests/test_export_compact_tree_revisions.py. CI du SHA de code et test
+`956fffba4659a10bf9c1f9de25fa77a8cdb028f5` : 568 tests Export (run
+47316127923), 89 tests collaboratifs (run 47316127789) et 3 contrats ruban
+(run 47316127797) réussis. Suites potentiellement recouvrantes.
+Les commits suivants sont documentaires ; rendu WPF réel non testé.
 Recette ciblée Revit : repères avant/après/dedans, disparition après
 dépôt ou annulation, dossiers ouverts/fermés et absence de saut de ligne.
 Les autres contrôles utilisateur du 4 décembre restent acquis sur le SHA
