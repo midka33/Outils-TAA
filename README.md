@@ -29,7 +29,7 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 
 ## Release v1.6.0 — Outils TAA
 
-Version cumulative : PR #62 à #68. Deux nouvelles commandes Paramètres, correction de l'héritage des sous-dossiers automatiques, Export compact avec révision active en bleu et repères de glisser-déposer.
+**[Release v1.6.0 publiée le 4 décembre 2026](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0)** sur le commit `1c10776` ; 999 tests réussis, ZIP et quatre tutoriels vérifiés après téléchargement. Version cumulative : PR #62 à #68. Deux nouvelles commandes Paramètres, correction de l'héritage des sous-dossiers automatiques, Export compact avec révision active en bleu et repères de glisser-déposer.
 
 [Notes v1.6.0](docs/release/Notes_v1.6.0.md) · [Contrôles de livraison](docs/release/Preparation_v1.6.0.md).
 
