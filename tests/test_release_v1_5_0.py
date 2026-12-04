@@ -1,21 +1,10 @@
 # -*- coding: utf-8 -*-
-"""Contrat de préparation v1.5.0 : métadonnées, livraison, intégrité."""
-import json
+"""Contrats historiques de livraison v1.5.0 ; manifeste courant testé séparément."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.5.0"
 EXT = ROOT / "OutilsTAA.extension"
 RELEASE = ROOT / "docs" / "release"
-
-
-def test_manifest_is_stable_and_matches_release():
-    data = json.loads((EXT / "version.json").read_text(encoding="utf-8"))
-    assert data == {
-        "version": VERSION,
-        "channel": "stable",
-        "last_published": VERSION,
-    }
 
 
 def test_release_notes_are_user_facing_and_cover_modules():
