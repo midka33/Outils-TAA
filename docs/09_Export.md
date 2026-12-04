@@ -2037,6 +2037,17 @@ réussis (run 47314461687), 3 contrats ruban réussis (run 47314461830) ; ces
 suites peuvent se recouper. Le premier run a signalé un contrat statique
 d'icône (566 réussis, 1 échec) ; l'affectation de la brosse a été rétablie
 sans retirer le test. Couleurs locales de badges renforcées pour la lisibilité.
-Clone local inaccessible ; aucun test Revit ni rendu WPF réel effectué.
-Prochaine action : recette utilisateur Revit 2025.4 sur cette branche,
-sans fusion ni release avant validation.
+**Recette Revit utilisateur — 4 décembre 2026 :** les 12 contrôles transmis
+pour la PR #68 sont déclarés OK par l'utilisateur sur la branche au dernier
+SHA communiqué `9007fd47c0073e15fb78a49dd7f781d6b37a1239` : panneau Revit
+masqué au lancement et après réouverture, densité et lisibilité, alignement
+PDF/DWG, compteur de feuilles, noms longs et infobulles, sélection Ctrl/Maj,
+glisser-déposer, activation et désactivation du surlignage de révision,
+surcharges des sous-dossiers automatiques, aperçu et publication PDF/DWG.
+Validation fonctionnelle sur attestation utilisateur, sans capture ni journal
+joint ni détail individuel des variantes de DPI ou des cas limites de révision.
+**CI sur le SHA communiqué :** trois workflows verts (Export 47314641438,
+collaboratif 47314641174, ruban 47314641322). Aucun changement de code depuis
+le SHA testé initialement ; cette mise à jour est documentaire.
+**Prochaine action :** fusion de la PR #68 après accord explicite de
+l'utilisateur et contrôle CI final ; aucune release publiée.
