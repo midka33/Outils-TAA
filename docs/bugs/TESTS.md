@@ -117,3 +117,20 @@ qui lisent les métadonnées courantes ; ne pas modifier les documents et
 contrats historiques pour masquer un changement de version.
 **Anti-régression :** suite complète de publication v1.6.0 ; vérification du
 manifeste embarqué, du tag exact et des assets téléchargés.
+
+### BUG-TEST-008 — Tests Annotations collectés par le workflow Export sans PYTHONPATH
+
+**Symptôme :** le workflow Export échoue pendant la collecte de `tests/annotations/test_strict_dimension_positioning.py` avec `ModuleNotFoundError: No module named 'annotations'`, alors que le workflow Annotations propre a réussi.
+
+**Cause racine :** Export collecte tout `tests/` sans injecter `OutilsTAA.extension/lib` dans le chemin d'import, ce qui affecte tout test de nouveau module qui importe la bibliothèque commune directement.
+
+**Correction :** ajout ciblé de `OutilsTAA.extension/lib` à `sys.path` dans le fichier de test, indépendamment des variables d'environnement des workflows. Aucun changement de la logique Export.
+
+**Règle préventive :** lors de l'ajout d'un nouveau dossier de tests sous `tests/`, vérifier également la collecte par les workflows génériques qui traversent tout ce dossier.
+
+**Anti-régression :** exécution GitHub Actions des workflows Export et Annotations et contrôle explicite de leurs conclusions.
+
+
+### BUG-TEST-009 — Contrats Annotations désynchronisés et couverture CI incomplète
+
+CI 43430639650 : 467 réussis, 5 échecs. Les assertions portent sur des messages anciens ou interdisent la surcharge réservée au groupe ; la sécurité d'une vue unique, la sélection explicite, le repli historique hors groupe et l'anti-doublon restent obligatoires. Adapter les assertions au contrat actuel sans désactiver de protections. Inclure les quatre fichiers tests/test_annotations_*.py dans la CI, ainsi que Plans de vente et la suite générique. Vérifier également le ruban et le manifeste développement. Recette Revit distincte.

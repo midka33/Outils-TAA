@@ -62,6 +62,10 @@ Les anciennes étapes, audits et recettes de campagne sont sous
 La spécification de développement détaillée des étapes 01 à 09 est archivée dans
 `archive/plans-de-vente/20_Plans_de_Vente_Historique_Stages_01_09.md`.
 
+## Annotations automatiques — bêta commune non publiée
+
+- `21_Annotations_Automatiques.md` — état courant, protections et recette des deux commandes sur la base v1.6.0.
+
 ## Giration des véhicules (planifié)
 
 **Spécification de référence :** `25_Giration_Vehicules.md` — module de tracé manuel type Vehicle Tracking, bibliothèque de véhicules sourcés, calcul d'enveloppes et rendu exploitable dans Revit.

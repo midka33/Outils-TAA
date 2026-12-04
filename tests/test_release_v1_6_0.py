@@ -8,9 +8,9 @@ EXT = ROOT / "OutilsTAA.extension"
 RELEASE = ROOT / "docs" / "release"
 
 
-def test_current_manifest_is_stable_and_matches_release():
+def test_current_candidate_manifest_distinguishes_last_stable_release():
     data = json.loads((EXT / "version.json").read_text(encoding="utf-8"))
-    assert data == {"version": "1.6.0", "channel": "stable", "last_published": "1.6.0"}
+    assert data == {"version": "1.7.0-beta.1", "channel": "development", "last_published": "1.6.0"}
 
 
 def test_release_covers_new_and_existing_modules():

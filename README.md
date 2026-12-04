@@ -19,8 +19,8 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 | **Plans de vente** | V1.1 fichiers liés — livrée avec Outils TAA v1.3.0 |
 | **Carnets de menuiseries extérieures** | 🧩 Préparation — production automatisée des carnets de mise en page des menuiseries extérieures |
 | **Plans de repérage** | 🧩 Préparation — génération automatisée des plans de repérage et de leurs mises en page |
-| **Cotation automatique** | 📋 Planifié — cotation des vues sélectionnées, type de cote au choix, prévention des chevauchements et groupes de détails attachés |
-| **Étiquetage automatique** | 📋 Planifié — étiquetage des pièces dans les vues sélectionnées, type d'étiquette au choix, prévention des chevauchements et groupes de détails attachés |
+| **Cotation automatique** | Bêta commune 1.7.0, non publiée — — cotation des vues sélectionnées, type de cote au choix, prévention des chevauchements et groupes de détails attachés |
+| **Étiquetage automatique** | Bêta commune 1.7.0, non publiée — — étiquetage des pièces dans les vues sélectionnées, type d'étiquette au choix, prévention des chevauchements et groupes de détails attachés |
 | **Légendes automatiques** | 📋 Planifié — génération de légendes depuis le gabarit d’une vue ou les couleurs des pièces, avec légende partagée entre plusieurs vues et échelle identique à la vue de référence |
 | **Giration des véhicules** | 📋 Planifié — tracé manuel type Vehicle Tracking, limité par la cinématique du véhicule choisi ; enveloppes et trajectoires complètes dans Revit. [Spécification](docs/25_Giration_Vehicules.md) · [Suivi #40](https://github.com/midka33/Outils-TAA/issues/40) |
 | **Contrôle** | 📋 Planifié |
@@ -191,3 +191,7 @@ Cette règle complète les consignes obligatoires de **`AI_INSTRUCTIONS.md`**.
 ## Licence
 
 Le repository contient le fichier `LICENSE` qui définit les conditions d'utilisation du projet.
+
+## Branche de recette Annotations
+
+Deux outils en test sur la base de v1.6.0 : [guide et recette](docs/21_Annotations_Automatiques.md). La version stable reste v1.6.0.
