@@ -180,4 +180,8 @@ confirmation distincte des cas dossier ouvert/fermé. Les douze contrôles
 précédents et ce complément permettent de valider fonctionnellement la PR #68.
 CI verte sur ce SHA : Export (47316258237), collaboratif (47316258245),
 ruban (47316258403). Aucun changement de code dans la présente mise à jour.
-PR toujours Draft, non fusionnée ; accord de fusion attendu.
+Accord explicite de fusion donné par l'utilisateur le 4 décembre 2026.
+Intégration dans main autorisée, sans nouvelle release ni changement de version.
+CI du SHA `c821a90b33c7c0f994ecb1ea43ef47d175eeb422` entièrement verte :
+Export 47316892450, collaboratif 47316892304, ruban 47316892366.
+La fusion effective sera attestée par l'état GitHub de la PR #68.
