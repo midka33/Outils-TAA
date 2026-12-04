@@ -853,3 +853,10 @@ Les nouveautés #68 sont enregistrées dans CHANGELOG.md, rubrique Unreleased.
 **Prochaine action :** poursuivre les évolutions sur des branches dédiées ;
 préparer une release distincte uniquement sur demande. La présente clôture
 est une mise à jour documentaire de suivi sur main, sans modification métier.
+
+## Préparation release v1.6.0 — 4 décembre 2026
+
+**Accord utilisateur :** publier une release cumulative de toutes les PR fusionnées.
+**Branche :** release/v1.6.0, base main `aee7549ed5d786d5b7e3d53dd9a85d2f94ba647d` (PR #62 à #68 incluses).
+Version mineure choisie pour les deux nouvelles commandes. Manifeste stable 1.6.0 et contrat de version actualisés ; aucun code métier modifié. Notes, quatre tutoriels, changelog, README, index, roadmap et préparation de livraison mis à jour.
+Workflow de release dédié : ZIP et tutoriels seuls (PR #63), contrôle du contenu incluant Paramètres, SHA-256 interne, publication sur main après CI et vérification des assets téléchargés et du tag. Recettes utilisateur existantes conservées ; aucune nouvelle recette Revit ni installation Windows réalisée ici. Ne pas mélanger versions sur le même JSON collaboratif. CI, fusion et publication à vérifier avant clôture.
