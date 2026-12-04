@@ -780,5 +780,13 @@ nom long, arbre profond, sélection Ctrl/Maj, glisser-déposer avant/après/deda
 révision non émise avec nuage ou ajout manuel, plusieurs révisions ouvertes,
 aucune révision active, désactivation, actualisation, fermeture/réouverture,
 explorateur et largeur, conservation des surcharges PR #67 et aperçu/publication.
-État : implémentation candidate, PR Draft à ouvrir ; tests automatiques à
-exécuter en CI (clone local inaccessible), recette Revit non réalisée.
+État : implémenté sur [PR #68](https://github.com/midka33/Outils-TAA/pull/68) Draft,
+non fusionnée. CI du commit de code `00210479e52e412b85ebb2b94a430d60010de1a3` :
+567 tests Export hors Revit réussis (run 47314461981), 89 tests collaboratifs
+réussis (run 47314461687), 3 contrats ruban réussis (run 47314461830) ; ces
+suites peuvent se recouper. Le premier run a signalé un contrat statique
+d'icône (566 réussis, 1 échec) ; l'affectation de la brosse a été rétablie
+sans retirer le test. Couleurs locales de badges renforcées pour la lisibilité.
+Clone local inaccessible ; aucun test Revit ni rendu WPF réel effectué.
+Prochaine action : recette utilisateur Revit 2025.4 sur cette branche,
+sans fusion ni release avant validation.
