@@ -838,3 +838,18 @@ Intégration dans main autorisée, sans nouvelle release ni changement de versio
 CI du SHA `c821a90b33c7c0f994ecb1ea43ef47d175eeb422` entièrement verte :
 Export 47316892450, collaboratif 47316892304, ruban 47316892366.
 La fusion effective sera attestée par l'état GitHub de la PR #68.
+
+**Fusion effective — 4 décembre 2026 :** PR #68 fermée et fusionnée dans `main`
+au commit `e76b548dcd7abfadac183a424d12c7dc3a929546`, après accord explicite utilisateur et CI finale verte
+sur `0bb2ab82b8960db52aea2b947c862b94a7ab3d92` (Export 47317119965,
+collaboratif 47317119975, ruban 47317119959).
+**CI post-fusion vérifiée sur le commit de fusion :** 568 tests Export réussis
+(run 47317171599), 3 contrats ruban réussis (run 47317171428), 125 tests Calculs
+des pièces réussis (run 47317171423). Les 89 tests collaboratifs sont verts
+sur la PR avant fusion. Aucun changement de code après la recette utilisateur.
+Tag `v1.5.0` toujours sur `b14ec914cc27e47c13561c54a1f9a841cb07ff10` ;
+aucune nouvelle release ni modification du manifeste de version.
+Les nouveautés #68 sont enregistrées dans CHANGELOG.md, rubrique Unreleased.
+**Prochaine action :** poursuivre les évolutions sur des branches dédiées ;
+préparer une release distincte uniquement sur demande. La présente clôture
+est une mise à jour documentaire de suivi sur main, sans modification métier.
