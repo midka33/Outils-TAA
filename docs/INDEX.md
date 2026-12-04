@@ -1,6 +1,6 @@
 # Index de la documentation Outils TAA
 
-**Livraison de référence : Outils TAA v1.6.0 — 4 décembre 2026 (voir contrôle de publication).**  
+**Version taguée : Outils TAA v1.6.0 — 4 décembre 2026.** [Release vérifiée](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0).  
 **Cible : Autodesk Revit 2025.4 / pyRevit 5.x**
 
 Ce fichier indique quelles documentations décrivent le comportement **actuel**.
