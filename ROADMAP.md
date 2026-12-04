@@ -5,7 +5,8 @@
 - [x] PR #64–66 : Paramètres, deux commandes et recette utilisateur.
 - [x] PR #67 : surcharges des sous-dossiers automatiques, recette utilisateur.
 - [x] PR #68 : arborescence compacte, révision active, panneau masqué et repères de dépôt, recette utilisateur.
-- [ ] Publication v1.6.0 : vérifier CI, tag et cinq assets ; recette ZIP Windows et SMB multi-postes restent nécessaires.
+- [x] Publication v1.6.0 : CI, tag et cinq assets vérifiés (run 47318655650).
+- [ ] Recette ZIP Windows et SMB multi-postes avant diffusion générale.
 
 [Préparation v1.6.0](docs/release/Preparation_v1.6.0.md).
 
@@ -15,7 +16,7 @@
 - [x] Numérotation : fenêtre WPF autonome, aperçu avant/après, paramètre « N° Appartement » par défaut et confirmation d'application.
 - [x] Renommage : sélection des objets et du paramètre puis interface à trois colonnes ; **Ajouter, Supprimer, Remplacer, Formater**, paramètres d'instance et de type selon catégorie, insertion de paramètres lisibles dans le format et retour à l'étape 1.
 - [x] **Validation utilisateur globale du 30/11/2026 :** l'utilisateur indique avoir testé et validé tous les scénarios de la recette Revit des deux commandes, y compris paramètres de type partagés, valeurs vides, lecture seule, groupes, annotations, collisions, rollback et non-régression. Attestation déclarative, sans matrice de résultats ni journal de tests joints.
-- [ ] Préparer une **nouvelle release** avec contrôle de CI/artefacts : le tag `v1.5.0` ne contient pas ces commandes.
+- [x] Livraison v1.6.0 publiée avec les deux commandes ; CI et artefacts vérifiés.
 
 Guide et matrice des validations : [`docs/29_Parametres_Pieces.md`](docs/29_Parametres_Pieces.md).
 
