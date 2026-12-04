@@ -2051,3 +2051,19 @@ collaboratif 47314641174, ruban 47314641322). Aucun changement de code depuis
 le SHA testé initialement ; cette mise à jour est documentaire.
 **Prochaine action :** fusion de la PR #68 après accord explicite de
 l'utilisateur et contrôle CI final ; aucune release publiée.
+
+
+### Retour de recette — indicateur de glisser-déposer (4 décembre 2026)
+
+La validation précédente est nuancée : le déplacement fonctionne, mais
+le repère de destination est absent (BUG-EXPORT-069). La PR #68 reste Draft.
+Correction implémentée dans le template compact : superposition d'une
+bordure limitée à l'en-tête, liée à BorderBrush et BorderThickness du
+TreeViewItem ; pas d'impact sur les zones de dépôt, la hauteur, la sélection,
+les réglages ni la publication. Test de contrat ajouté dans
+tests/test_export_compact_tree_revisions.py. CI de la correction à contrôler.
+Recette ciblée Revit : repères avant/après/dedans, disparition après
+dépôt ou annulation, dossiers ouverts/fermés et absence de saut de ligne.
+Les autres contrôles utilisateur du 4 décembre restent acquis sur le SHA
+précédent ; le glisser-déposer visuel n'est plus considéré validé.
+Ne pas fusionner avant confirmation de ce correctif.
