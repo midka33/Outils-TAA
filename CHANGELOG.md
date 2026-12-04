@@ -6,6 +6,10 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+## [1.6.0] — 2026-12-04 — Paramètres et Export compact
+
+**Périmètre :** PR #62 à #68, intégrées dans main. Nouveaux outils Paramètres et améliorations Export ; recettes utilisateur validées les 30 novembre et 4 décembre 2026. Les entrées chronologiques ci-dessous décrivent les itérations historiques de cette version ; les réserves anciennes sont remplacées par les validations ultérieures.
+
 ### Ergonomie Export — 2026-12-04 (PR #68)
 
 - Arborescence compacte (22 DIP), badges PDF/DWG alignés, compteurs de feuilles et noms longs accessibles au survol.
