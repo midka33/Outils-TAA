@@ -11,7 +11,7 @@ que les règles correspondant au module sur lequel il travaille.
 - [Export](EXPORT.md) — 69 fiches.
 - [Calculs des pièces](CALCULS.md) — 6 fiches.
 - [Paramètres des pièces](PARAMETRES.md) — registre de la nouvelle bêta.
-- [Plans de vente](PLANS_DE_VENTE.md) — 27 fiches.
+- [Plans de vente](PLANS_DE_VENTE.md) — registre du module.
 - [Commun](COMMON.md) — 1 fiche(s) transversale(s).
 - [Tests et livraison](TESTS.md) — 6 fiches.
 

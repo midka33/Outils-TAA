@@ -108,14 +108,16 @@ class PlansVenteSettingsService(object):
         settings = data.get("settings")
         if not isinstance(settings, dict):
             settings = {}
+        template_roles = data.get("template_roles")
         return {
+            "template_roles": dict(template_roles) if isinstance(template_roles, dict) else {},
             "schema_version": data.get("schema_version"),
             "project_identity": self.project_identity,
             "settings": dict(settings),
             "active_parameter": data.get("active_parameter"),
         }
 
-    def save(self, settings, active_descriptor):
+    def save(self, settings, active_descriptor, template_roles=None):
         values = {}
         source = dict(settings or {})
         for key in self.SETTING_KEYS:
@@ -125,7 +127,10 @@ class PlansVenteSettingsService(object):
                     value = list(value or [])
                 values[key] = value
 
+        if template_roles is None:
+            template_roles = self.load().get("template_roles", {})
         payload = {
+            "template_roles": dict(template_roles),
             "schema_version": self.SCHEMA_VERSION,
             "project_identity": self.project_identity,
             "settings": values,

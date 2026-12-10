@@ -364,7 +364,7 @@ def test_stage09b2_uses_explicit_multilevel_template_zones():
     full = FULL.read_text(encoding="utf-8")
     sheet = SHEET.read_text(encoding="utf-8")
 
-    assert "def _classify_multilevel_viewports(" in full
+    assert "def _multilevel_layout(" in full
     assert "expected_levels=len(level_housings)" in full
     assert "template_main_viewport_unique_ids=[" in full
 
@@ -400,8 +400,8 @@ def test_stage09_accepts_single_view_template_without_detected_location_view():
     full = FULL.read_text(encoding="utf-8")
     sheet = SHEET.read_text(encoding="utf-8")
 
-    assert 'if len(infos) == 1:' in full
-    assert 'return infos[0], None, warnings' in full
+    assert 'if len(mains) == 1:' in full
+    assert 'return mains, infos.get(location_id), fill_type' in full
     assert '"mode": "sheet_per_level"' in full
     assert 'Repérage non créé' in full
     assert 'location_viewport_model = None' in sheet
@@ -437,7 +437,7 @@ def test_stage09_template_contract_is_unambiguous():
     assert '"main_view_count": 1' in full
     assert '"mode": "one_sheet"' in full
     assert '"main_view_count": 2' in full
-    assert "Le modèle contient {} vues logement" in full
+    assert "Choisissez une ou deux vues logement." in full
 
     assert "detect_multilevel_template_mode(" in main
     assert "MultiLevelOneSheetRadio" not in xaml
@@ -450,7 +450,7 @@ def test_stage09_optional_location_plan_never_blocks_template_selection():
     sheet = SHEET.read_text(encoding="utf-8")
     main = MAIN_WINDOW.read_text(encoding="utf-8")
 
-    assert "return infos[0], None, warnings" in full
+    assert "Feuille modèle confirmée sans plan de repérage." in full
     assert "if location_info is not None:" in full
     assert "Repérage non créé" in full
     assert "location_viewport_model = None" in sheet
@@ -742,14 +742,14 @@ def test_stage09_template_detection_ignores_non_floor_plan_viewports():
     assert "from Autodesk.Revit.DB import ViewType" in full
     assert 'getattr(view, "ViewType", None) != ViewType.FloorPlan' in full
 
-    # Les trois chemins de détection doivent partager exactement le même filtre.
-    assert full.count("infos = self._template_plan_viewport_infos(sheet)") >= 3
+    # Le catalogue et la résolution des rôles utilisent le même filtre.
+    assert full.count("self._template_plan_viewport_infos(sheet)") == 2
 
     # Une légende ou une vue de dessin peut rester sur la feuille modèle sans
     # être comptée comme vue logement ou repérage.
     helper = full[
         full.index("    def _template_plan_viewport_infos("):
-        full.index("    def _classify_viewports(")
+        full.index("    def template_role_catalog(")
     ]
     assert "continue" in helper
     assert "ViewType.FloorPlan" in helper

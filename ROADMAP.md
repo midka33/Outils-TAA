@@ -186,6 +186,9 @@ La priorité est de finaliser les tests et corrections de la V1, puis de la sort
 
 ## Phase 4 — Plans de vente
 
+- [x] Corriger la confusion entre vues logement et repérage par sélection de la hachure et confirmation des rôles (BUG-PDV-034).
+- [ ] Recetter le correctif dans Revit 2025.4 / pyRevit 5.x sur une copie de maquette avant intégration.
+
 **Statut : V1.1 fichiers liés validée le 20 octobre 2026 — intégrée par la PR #28 et livrée dans Outils TAA v1.3.0.**
 Spécification de référence : `docs/20_Plans_de_Vente.md`.
 

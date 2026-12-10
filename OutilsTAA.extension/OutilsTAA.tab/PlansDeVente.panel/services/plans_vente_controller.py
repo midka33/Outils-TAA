@@ -299,16 +299,21 @@ class PlansVenteController(object):
         )
 
 
+    def template_role_catalog(self, template_sheet_unique_id):
+        return self.full_generation_service.template_role_catalog(template_sheet_unique_id)
+
     def inspect_full_generation_template(
         self,
         template_sheet_unique_id,
         descriptor,
+        template_roles=None,
     ):
         if self.full_generation_service is None:
             raise RuntimeError("Service de génération complète 07D indisponible.")
         return self.full_generation_service.inspect_template(
             template_sheet_unique_id,
             descriptor,
+            template_roles=template_roles,
         )
 
     def generate_full_plan(
@@ -327,6 +332,7 @@ class PlansVenteController(object):
         dimension_type_unique_id="",
         main_view_zone_line_style="",
         progress_callback=None,
+        template_roles=None,
     ):
         if self.full_generation_service is None:
             raise RuntimeError("Service de génération complète 07D indisponible.")
@@ -345,12 +351,14 @@ class PlansVenteController(object):
             dimension_type_unique_id=dimension_type_unique_id,
             main_view_zone_line_style=main_view_zone_line_style,
             progress_callback=progress_callback,
+            template_roles=template_roles,
         )
 
     def diagnose_template_zones(
         self,
         template_sheet_unique_id,
         subcategory_name="Cartouches",
+        template_roles=None,
     ):
         if self.full_generation_service is None:
             raise RuntimeError(
@@ -359,13 +367,14 @@ class PlansVenteController(object):
         return self.full_generation_service.diagnose_template_zones(
             template_sheet_unique_id,
             subcategory_name=subcategory_name,
+            template_roles=template_roles,
         )
 
-    def detect_multilevel_template_mode(self, template_sheet_unique_id):
+    def detect_multilevel_template_mode(self, template_sheet_unique_id, template_roles=None):
         if self.full_generation_service is None:
             raise RuntimeError("Service de génération complète 07D indisponible.")
         return self.full_generation_service.detect_multilevel_template_mode(
-            template_sheet_unique_id
+            template_sheet_unique_id, template_roles=template_roles
         )
 
     def generate_multilevel_one_sheet(
@@ -384,6 +393,7 @@ class PlansVenteController(object):
         dimension_type_unique_id="",
         main_view_zone_line_style="",
         progress_callback=None,
+        template_roles=None,
     ):
         if self.full_generation_service is None:
             raise RuntimeError("Service de génération complète 07D indisponible.")
@@ -402,6 +412,7 @@ class PlansVenteController(object):
             dimension_type_unique_id=dimension_type_unique_id,
             main_view_zone_line_style=main_view_zone_line_style,
             progress_callback=progress_callback,
+            template_roles=template_roles,
         )
 
     def _generate_with_source_context(self, method, housing, *args, **kwargs):

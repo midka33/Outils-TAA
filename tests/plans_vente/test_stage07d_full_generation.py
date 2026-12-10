@@ -29,15 +29,11 @@ def test_stage07d_service_is_template_driven_and_atomic():
     assert "group.RollBack()" in text
 
 
-def test_stage07d_detects_roles_from_model_instead_of_manual_mapping():
+def test_stage07d_inspection_and_generation_share_confirmed_roles():
     text = SERVICE.read_text(encoding="utf-8")
 
-    assert "def _classify_viewports(" in text
-    assert "filled_regions" in text
-    assert "room_tags" in text
-    assert "dimensions" in text
-    assert "location = min(infos, key=lambda item: item.area)" in text
-    assert "main_candidates.sort(" in text
+    assert text.count("self._confirmed_template(sheet, template_roles)") >= 3
+    assert "def _classify_viewports(" not in text
 
 
 def test_stage07d_reuses_model_graphic_types_and_scale():
@@ -45,7 +41,7 @@ def test_stage07d_reuses_model_graphic_types_and_scale():
 
     assert '"OST_RoomTags"' in text
     assert '"OST_Dimensions"' in text
-    assert "def _filled_region_type(" in text
+    assert "filled_region_type_unique_id=str(" in text
     assert "reference_scale=int(" in text
     assert "target_scale=inspection.reference_scale" in text
 
@@ -139,27 +135,6 @@ def test_stage07d_entrypoint_does_not_self_reference_service_during_construction
 
 
 
-def test_stage07d_repere_is_detected_by_filled_region_class():
-    text = SERVICE.read_text(encoding="utf-8")
-
-    assert "def _filled_region_count(" in text
-    assert ".OfClass(FilledRegion)" in text
-
-    collector = text[
-        text.index("    def _template_plan_viewport_infos("):
-        text.index("    def _classify_viewports(")
-    ]
-    assert "ViewType.FloorPlan" in collector
-    assert "filled_regions=self._filled_region_count(view)" in collector
-
-    classifier = text[
-        text.index("    def _classify_viewports("):
-        text.index("    def _resolve_source_view(")
-    ]
-    assert "self._template_plan_viewport_infos(sheet)" in classifier
-    assert '"OST_FilledRegion"' not in classifier
-
-
 def test_stage07d_uses_distinct_source_for_location_plan_and_model_scale():
     text = SERVICE.read_text(encoding="utf-8")
 
@@ -178,7 +153,7 @@ def test_stage07d_reads_annotation_types_from_dependent_primary_view_too():
     assert "view.GetPrimaryViewId()" in text
     dominant = text[
         text.index("    def _dominant_element_type("):
-        text.index("    def _filled_region_type(")
+        text.index("    def _selected_or_dominant_type(")
     ]
     assert "for view_id in self._annotation_view_ids(view):" in dominant
 

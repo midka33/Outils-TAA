@@ -302,6 +302,41 @@
                                               DropDownOpened="SheetTemplateDropDownOpened"
                                               SelectionChanged="SheetTemplateChanged"
                                               Style="{DynamicResource TAAComboBox}"/>
+                                    <TextBlock Text="Hachure de repérage" Margin="0,8,0,4"/>
+                                    <ComboBox x:Name="LocationFillCombo"
+                                              DisplayMemberPath="Label"
+                                              SelectionChanged="LocationFillChanged"
+                                              IsEnabled="False"
+                                              Style="{DynamicResource TAAComboBox}"/>
+                                    <ProgressBar x:Name="TemplateActivityBar"
+                                                 IsIndeterminate="True"
+                                                 Visibility="Collapsed"
+                                                 Height="4" Margin="0,6,0,0"
+                                                 Foreground="{DynamicResource TAABrandOrangeBrush}"
+                                                 AutomationProperties.Name="Analyse de la feuille modèle"/>
+                                    <StackPanel x:Name="TemplateRolesPanel" IsEnabled="False">
+                                        <TextBlock Text="Plan principal du logement" Margin="0,8,0,4"/>
+                                        <ComboBox x:Name="FirstMainPlanCombo"
+                                                  DisplayMemberPath="Label"
+                                                  SelectionChanged="TemplateRoleChanged"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                        <TextBlock Text="Deuxième plan du logement (facultatif)" Margin="0,8,0,4"/>
+                                        <ComboBox x:Name="SecondMainPlanCombo"
+                                                  DisplayMemberPath="Label"
+                                                  SelectionChanged="TemplateRoleChanged"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                        <TextBlock Text="Plan de repérage" Margin="0,8,0,4"/>
+                                        <ComboBox x:Name="LocationPlanCombo"
+                                                  DisplayMemberPath="Label"
+                                                  SelectionChanged="TemplateRoleChanged"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                        <Button x:Name="ConfirmTemplateRolesButton"
+                                                Content="Confirmer les rôles"
+                                                Margin="0,8,0,0"
+                                                HorizontalAlignment="Left"
+                                                Style="{DynamicResource TAASecondaryButton}"
+                                                Click="ConfirmTemplateRoles_Click"/>
+                                    </StackPanel>
                                     <TextBlock Text="Lignes des zones des vues principales"
                                                Margin="0,8,0,4"
                                                Style="{DynamicResource TAASecondaryText}"/>
@@ -311,6 +346,7 @@
                                 </StackPanel>
                                 <TextBlock Grid.Column="2"
                                            x:Name="TemplateDetailsText"
+                                           TextWrapping="Wrap"
                                            Text="Choisissez une feuille modèle."
                                            VerticalAlignment="Center"
                                            Style="{DynamicResource TAASecondaryText}"/>

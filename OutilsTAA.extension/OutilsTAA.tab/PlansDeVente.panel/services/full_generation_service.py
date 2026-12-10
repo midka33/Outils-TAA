@@ -10,6 +10,25 @@ from plans_vente.multilevel import split_housing_by_level
 FULL_GENERATION_BUILD = "stage07d-template-driven-full-generation-v4"
 
 
+def propose_template_roles(catalog, fill_uid):
+    """Propose les vues sans départager deux plans portant la même hachure."""
+    matches = catalog["views_by_type"].get(fill_uid, set())
+    if fill_uid and len(matches) != 1:
+        warning = (
+            "La hachure est présente dans plusieurs plans. Attribuez les rôles."
+            if matches else "La hachure est absente des plans. Attribuez les rôles."
+        )
+        return [], "", warning
+
+    location_uid = next(iter(matches)) if fill_uid else ""
+    mains = [uid for uid, _label in catalog["views"] if uid != location_uid]
+    if len(mains) not in (1, 2):
+        return [], location_uid, (
+            "Attribuez une ou deux vues logement et, si nécessaire, un repérage."
+        )
+    return mains, location_uid, ""
+
+
 class FullGenerationInspection(object):
     def __init__(
         self,
@@ -84,21 +103,11 @@ class FullGenerationResult(object):
 
 
 class _TemplateViewportInfo(object):
-    def __init__(
-        self,
-        viewport,
-        view,
-        area,
-        filled_regions=0,
-        room_tags=0,
-        dimensions=0,
-    ):
+    def __init__(self, viewport, view):
         self.viewport = viewport
         self.view = view
-        self.area = float(area or 0.0)
-        self.filled_regions = int(filled_regions or 0)
-        self.room_tags = int(room_tags or 0)
-        self.dimensions = int(dimensions or 0)
+        self.unique_id = str(view.UniqueId)
+        self.label = "{} — 1:{}".format(view.Name, view.Scale)
 
 
 class FullGenerationService(object):
@@ -150,17 +159,23 @@ class FullGenerationService(object):
             # Une erreur d'affichage ne doit jamais interrompre la génération.
             pass
 
-    def inspect_template(self, template_sheet_unique_id, descriptor):
+    def inspect_template(self, template_sheet_unique_id, descriptor, template_roles=None):
+        sheet = self._get_element(
+            template_sheet_unique_id, "Sélectionnez une feuille modèle."
+        )
+        mains, location, fill_type = self._confirmed_template(sheet, template_roles)
+        return self._inspect_template(sheet, descriptor, mains, location, fill_type)
+
+    def _inspect_template(self, sheet, descriptor, mains, location_info, fill_type):
         if descriptor is None:
             raise ValueError(
                 "Choisissez et analysez d'abord le paramètre logement."
             )
 
-        sheet = self._get_element(
-            template_sheet_unique_id,
-            "Sélectionnez une feuille modèle.",
-        )
-        main_info, location_info, warnings = self._classify_viewports(sheet)
+        main_info = mains[0]
+        warnings = []
+        if location_info is None:
+            warnings.append("Feuille modèle confirmée sans plan de repérage.")
 
         schedule_instances = self._schedule_instances(sheet)
         schedule_names = []
@@ -184,11 +199,6 @@ class FullGenerationService(object):
             main_info.view,
             "OST_Dimensions",
         )
-        fill_type = (
-            self._filled_region_type(location_info.view)
-            if location_info is not None
-            else None
-        )
 
         if tag_type is None:
             warnings.append(
@@ -197,10 +207,6 @@ class FullGenerationService(object):
         if dimension_type is None:
             warnings.append(
                 "Aucun type de cote n'a été trouvé dans la vue logement modèle."
-            )
-        if location_info is not None and fill_type is None:
-            warnings.append(
-                "Le repérage modèle ne contient aucune zone remplie exploitable."
             )
         if not schedule_instances:
             warnings.append(
@@ -244,7 +250,7 @@ class FullGenerationService(object):
             preview_bounds=self._sheet_preview_bounds(sheet),
             preview_items=self._sheet_preview_items(
                 sheet,
-                main_info,
+                mains,
                 location_info,
                 schedule_instances,
             ),
@@ -266,7 +272,7 @@ class FullGenerationService(object):
     def _sheet_preview_items(
         self,
         sheet,
-        main_info,
+        mains,
         location_info,
         schedule_instances,
     ):
@@ -288,31 +294,22 @@ class FullGenerationService(object):
             except Exception:
                 pass
 
-        add_viewport(
-            main_info,
-            "main_view",
-            "Vue logement — {}".format(
-                str(getattr(main_info.view, "Name", "") or "sans nom")
-            ),
-        )
+        for index, info in enumerate(mains, 1):
+            add_viewport(
+                info,
+                "main_view" if index == 1 else "main_view_extra",
+                "Vue logement {} — {}".format(index, info.view.Name),
+            )
         if location_info is not None:
             add_viewport(
                 location_info,
                 "location_view",
-                "Repérage — {}".format(
-                    str(getattr(location_info.view, "Name", "") or "sans nom")
-                ),
+                "Repérage — {}".format(location_info.view.Name),
             )
 
-        known_ids = set([main_info.viewport.Id])
-        if location_info is not None:
-            known_ids.add(location_info.viewport.Id)
         from Autodesk.Revit.DB import ViewType
 
-        extra_index = 2
         for viewport_id in list(sheet.GetAllViewports() or []):
-            if viewport_id in known_ids:
-                continue
             viewport = self.document.GetElement(viewport_id)
             if viewport is None:
                 continue
@@ -320,23 +317,10 @@ class FullGenerationService(object):
             if view is None:
                 continue
 
-            view_type = getattr(view, "ViewType", None)
-            if view_type == ViewType.FloorPlan:
-                kind = "main_view_extra"
-                label = "Vue logement {} — {}".format(
-                    extra_index,
-                    str(getattr(view, "Name", "") or "sans nom"),
-                )
-                extra_index += 1
-            elif view_type == ViewType.Legend:
-                kind = "legend"
-                label = "Légende — {}".format(
-                    str(getattr(view, "Name", "") or "sans nom")
-                )
-            else:
-                # Les coupes, élévations et vues de dessin ne participent pas
-                # au contrat de génération Plans de vente.
+            if getattr(view, "ViewType", None) != ViewType.Legend:
                 continue
+            kind = "legend"
+            label = "Légende — {}".format(view.Name)
 
             try:
                 outline = viewport.GetBoxOutline()
@@ -425,6 +409,7 @@ class FullGenerationService(object):
         main_view_unique_id=None,
         main_view_zone_line_style="",
         progress_callback=None,
+        template_roles=None,
     ):
         if housing is None:
             raise ValueError("Sélectionnez un logement.")
@@ -441,17 +426,12 @@ class FullGenerationService(object):
             "Lecture du modèle et préparation de {}…".format(housing.key),
         )
 
-        inspection = self.inspect_template(
-            template_sheet_unique_id,
-            descriptor,
-        )
         sheet = self._get_element(
-            inspection.template_sheet_unique_id,
-            "La feuille modèle n'existe plus.",
+            template_sheet_unique_id, "La feuille modèle n'existe plus."
         )
-        main_info, location_info, classifier_warnings = (
-            self._classify_viewports(sheet)
-        )
+        mains, location_info, fill_type = self._confirmed_template(sheet, template_roles)
+        inspection = self._inspect_template(sheet, descriptor, mains, location_info, fill_type)
+        main_info = mains[0]
 
         source_candidate, source_warnings = self._resolve_source_view(
             housing,
@@ -479,11 +459,6 @@ class FullGenerationService(object):
             main_info.view,
             "OST_Dimensions",
             "Le type de cote sélectionné n'existe plus.",
-        )
-        fill_type = (
-            self._filled_region_type(location_info.view)
-            if location_info is not None
-            else None
         )
 
         main_template = self._selected_view_template(
@@ -522,7 +497,6 @@ class FullGenerationService(object):
 
         warnings = []
         warnings.extend(inspection.warnings)
-        warnings.extend(classifier_warnings)
         warnings.extend(source_warnings)
         warnings.extend(location_source_warnings)
 
@@ -800,6 +774,7 @@ class FullGenerationService(object):
         dimension_type_unique_id="",
         main_view_zone_line_style="",
         progress_callback=None,
+        template_roles=None,
     ):
         """09B.2 : génère une feuille unique avec une vue logement par niveau."""
         if housing is None:
@@ -841,25 +816,18 @@ class FullGenerationService(object):
                 dimension_type_unique_id=dimension_type_unique_id,
                 main_view_zone_line_style=main_view_zone_line_style,
                 progress_callback=progress_callback,
+                template_roles=template_roles,
             )
 
-        inspection = self.inspect_template(
-            template_sheet_unique_id,
-            descriptor,
-        )
         sheet = self._get_element(
-            inspection.template_sheet_unique_id,
-            "La feuille modèle n'existe plus.",
+            template_sheet_unique_id, "La feuille modèle n'existe plus."
         )
-        (
-            main_infos,
-            location_info,
-            reference_scale,
-            layout_mode,
-            classifier_warnings,
-        ) = self._classify_multilevel_viewports(
-            sheet,
-            expected_levels=len(level_housings),
+        mains, location_info, fill_type = self._confirmed_template(sheet, template_roles)
+        main_infos, reference_scale, layout_mode = self._multilevel_layout(
+            mains, expected_levels=len(level_housings)
+        )
+        inspection = self._inspect_template(
+            sheet, descriptor, main_infos, location_info, fill_type
         )
 
         tag_type = self._selected_or_dominant_type(
@@ -873,11 +841,6 @@ class FullGenerationService(object):
             main_infos[0].view,
             "OST_Dimensions",
             "Le type de cote sélectionné n'existe plus.",
-        )
-        fill_type = (
-            self._filled_region_type(location_info.view)
-            if location_info is not None
-            else None
         )
 
         if main_view_template_unique_id:
@@ -927,7 +890,6 @@ class FullGenerationService(object):
 
         warnings = []
         warnings.extend(inspection.warnings)
-        warnings.extend(classifier_warnings)
 
         self._notify_progress(
             progress_callback,
@@ -1433,285 +1395,153 @@ class FullGenerationService(object):
             if getattr(view, "ViewType", None) != ViewType.FloorPlan:
                 continue
 
-            outline = viewport.GetBoxOutline()
-            width = abs(
-                float(outline.MaximumPoint.X)
-                - float(outline.MinimumPoint.X)
-            )
-            height = abs(
-                float(outline.MaximumPoint.Y)
-                - float(outline.MinimumPoint.Y)
-            )
-
-            infos.append(
-                _TemplateViewportInfo(
-                    viewport=viewport,
-                    view=view,
-                    area=width * height,
-                    filled_regions=self._filled_region_count(view),
-                    room_tags=self._view_category_count(
-                        view,
-                        "OST_RoomTags",
-                    ),
-                    dimensions=self._view_category_count(
-                        view,
-                        "OST_Dimensions",
-                    ),
-                )
-            )
+            infos.append(_TemplateViewportInfo(viewport, view))
 
         return infos
 
-    def _classify_viewports(self, sheet):
-        infos = self._template_plan_viewport_infos(sheet)
+    def template_role_catalog(self, template_sheet_unique_id):
+        """Lit les plans placés et les types d'annotations visibles par vue."""
+        from Autodesk.Revit.DB import FilledRegion, FilledRegionType, FilteredElementCollector
 
-        if not infos:
-            raise ValueError(
-                "La feuille modèle doit contenir au moins une vue logement."
-            )
-
-        warnings = []
-
-        if len(infos) == 1:
-            warnings.append(
-                "Aucun viewport de repérage n'a été détecté sur la feuille modèle."
-            )
-            return infos[0], None, warnings
-
-        location_candidates = [
-            info for info in infos
-            if info.filled_regions > 0
-        ]
-        if location_candidates:
-            location_candidates.sort(
-                key=lambda item: (
-                    -item.filled_regions,
-                    item.area,
-                )
-            )
-            location = location_candidates[0]
-        else:
-            location = min(infos, key=lambda item: item.area)
-            warnings.append(
-                "07D : repérage déduit par la plus petite emprise de viewport, "
-                "car aucune zone remplie n'a été détectée."
-            )
-
-        main_candidates = [
-            info for info in infos
-            if info.viewport.Id != location.viewport.Id
-        ]
-        if not main_candidates:
-            raise ValueError(
-                "Impossible de distinguer la vue logement du repérage."
-            )
-
-        main_candidates.sort(
-            key=lambda item: (
-                -(item.room_tags + item.dimensions),
-                -item.area,
-            )
+        sheet = self._get_element(
+            template_sheet_unique_id, "Sélectionnez une feuille modèle."
         )
-        main = main_candidates[0]
+        infos = self._template_plan_viewport_infos(sheet)
+        types = {}
+        views_by_type = {}
+        for info in infos:
+            view = info.view
+            owner_ids = self._annotation_view_ids(view)
+            regions = (
+                FilteredElementCollector(self.document, view.Id)
+                .OfClass(FilledRegion)
+                .WhereElementIsNotElementType()
+                .ToElements()
+            )
+            # La collecte est limitée à la vue placée. Interroger la vue
+            # principale séparément élargirait la recherche à son cadrage.
+            for region in regions:
+                if region.OwnerViewId not in owner_ids:
+                    continue
+                type_id = region.GetTypeId()
+                if type_id not in types:
+                    types[type_id] = self.document.GetElement(type_id)
+                region_type = types[type_id]
+                if isinstance(region_type, FilledRegionType):
+                    uid = str(region_type.UniqueId)
+                    views_by_type.setdefault(uid, set()).add(info.unique_id)
 
-        return main, location, warnings
+        return {
+            "views": sorted(
+                [(info.unique_id, info.label) for info in infos],
+                key=lambda item: (item[1].lower(), item[0]),
+            ),
+            "types": sorted(
+                [(str(item.UniqueId), self._element_type_name(item))
+                 for item in types.values() if isinstance(item, FilledRegionType)],
+                key=lambda item: (item[1].lower(), item[0]),
+            ),
+            "views_by_type": views_by_type,
+        }
+
+    def _confirmed_template(self, sheet, roles):
+        from Autodesk.Revit.DB import FilledRegionType
+
+        if not roles or roles.get("sheet_unique_id") != str(sheet.UniqueId):
+            raise ValueError("Confirmez les rôles des vues de cette feuille modèle.")
+
+        infos = {info.unique_id: info for info in self._template_plan_viewport_infos(sheet)}
+        main_ids = roles.get("main_view_unique_ids")
+        if not isinstance(main_ids, (list, tuple)) or len(main_ids) not in (1, 2):
+            raise ValueError("Choisissez une ou deux vues logement.")
+        location_id = roles.get("location_view_unique_id")
+        assigned = list(main_ids) + ([location_id] if location_id else [])
+        if len(set(assigned)) != len(assigned):
+            raise ValueError("Attribuez un seul rôle à chaque vue.")
+        if set(assigned) != set(infos):
+            raise ValueError("Attribuez un rôle à chaque plan d'étage placé sur la feuille.")
+
+        fill_uid = roles.get("filled_region_type_unique_id")
+        fill_type = None
+        if location_id:
+            if fill_uid:
+                fill_type = self.document.GetElement(fill_uid)
+            if not isinstance(fill_type, FilledRegionType):
+                raise ValueError("Choisissez une hachure de repérage disponible.")
+        elif fill_uid:
+            raise ValueError("Choisissez la vue de repérage ou l'option Sans repérage.")
+
+        mains = [infos[uid] for uid in main_ids]
+        self._main_scale(mains)
+        return mains, infos.get(location_id), fill_type
+
+    @staticmethod
+    def _main_scale(mains):
+        scales = set(int(getattr(info.view, "Scale", 0) or 0) for info in mains)
+        if len(mains) == 2 and (len(scales) != 1 or 0 in scales):
+            raise ValueError(
+                "Les deux vues logement du modèle doivent être à la même échelle."
+            )
+        return next(iter(scales))
 
     def diagnose_template_zones(
         self,
         template_sheet_unique_id,
         subcategory_name="Cartouches",
+        template_roles=None,
     ):
         """Diagnostic sans modification de la feuille modèle."""
         sheet = self._get_element(
-            template_sheet_unique_id,
-            "La feuille modèle n'existe plus.",
+            template_sheet_unique_id, "La feuille modèle n'existe plus."
         )
-
-        mode = self.detect_multilevel_template_mode(
-            template_sheet_unique_id
-        )
-        main_count = int(mode.get("main_view_count", 1) or 1)
-
-        if main_count >= 2:
-            (
-                main_infos,
-                location_info,
-                _scale,
-                _layout,
-                _warnings,
-            ) = self._classify_multilevel_viewports(
-                sheet,
-                expected_levels=main_count,
-            )
-            main_viewports = [
-                info.viewport for info in main_infos
-            ]
-        else:
-            main_info, _location_info, _warnings = (
-                self._classify_viewports(sheet)
-            )
-            main_viewports = [main_info.viewport]
+        mains, _location, _fill = self._confirmed_template(sheet, template_roles)
+        mode = self._template_mode(mains)
+        if len(mains) == 2:
+            mains, _scale, _layout = self._multilevel_layout(mains, 2)
 
         result = self.sheet_assembly_service.diagnose_titleblock_zones(
             sheet,
-            main_viewports,
+            [info.viewport for info in mains],
             subcategory_name=subcategory_name,
         )
         result["sheet_label"] = self._sheet_label(sheet)
-        result["mode_summary"] = mode.get("summary", "")
+        result["mode_summary"] = mode["summary"]
         return result
 
-    def detect_multilevel_template_mode(self, template_sheet_unique_id):
-        """Déduit le comportement multi-niveaux depuis la feuille modèle.
-
-        1 vue logement + 1 repérage  -> une feuille par niveau
-        2 vues logement + 1 repérage -> une feuille unique avec deux niveaux
-        """
+    def detect_multilevel_template_mode(self, template_sheet_unique_id, template_roles=None):
         sheet = self._get_element(
-            template_sheet_unique_id,
-            "La feuille modèle n'existe plus.",
+            template_sheet_unique_id, "La feuille modèle n'existe plus."
         )
+        mains, _location, _fill = self._confirmed_template(sheet, template_roles)
+        return self._template_mode(mains)
 
-        infos = self._template_plan_viewport_infos(sheet)
-
-        if not infos:
-            raise ValueError(
-                "La feuille modèle doit contenir au moins une vue logement."
-            )
-
-        location_candidates = [
-            info for info in infos
-            if info.filled_regions > 0
-        ]
-        if location_candidates:
-            location_candidates.sort(
-                key=lambda item: (
-                    -item.filled_regions,
-                    item.area,
-                )
-            )
-            location = location_candidates[0]
-            main_infos = [
-                info for info in infos
-                if info.viewport.Id != location.viewport.Id
-            ]
-        else:
-            location = None
-            main_infos = list(infos)
-
-            # Avec 3 viewports ou plus, conserver le comportement historique :
-            # la plus petite vue est probablement le repérage.
-            if len(infos) >= 3:
-                location = min(infos, key=lambda item: item.area)
-                main_infos = [
-                    info for info in infos
-                    if info.viewport.Id != location.viewport.Id
-                ]
-
-        count = len(main_infos)
-        if count == 1:
+    @staticmethod
+    def _template_mode(mains):
+        if len(mains) == 1:
             return {
                 "mode": "sheet_per_level",
                 "main_view_count": 1,
                 "summary": (
-                    "Modèle 1 vue détecté : pour un logement sur plusieurs "
+                    "Modèle 1 vue : pour un logement sur plusieurs "
                     "niveaux, une feuille sera créée par niveau."
                 ),
             }
+        return {
+            "mode": "one_sheet",
+            "main_view_count": 2,
+            "summary": (
+                "Modèle 2 vues : les deux niveaux seront placés "
+                "sur une seule feuille, aux positions du modèle."
+            ),
+        }
 
-        if count == 2:
-            scales = sorted(
-                set(
-                    int(getattr(info.view, "Scale", 0) or 0)
-                    for info in main_infos
-                )
-            )
-            if len(scales) != 1 or not scales[0]:
-                raise ValueError(
-                    "Les deux vues logement du modèle doivent être à la même échelle."
-                )
-            return {
-                "mode": "one_sheet",
-                "main_view_count": 2,
-                "summary": (
-                    "Modèle 2 vues détecté : les deux niveaux seront placés "
-                    "sur une seule feuille, aux positions du modèle."
-                ),
-            }
-
-        raise ValueError(
-            "Le modèle contient {} vues logement. L'Étape 09 prend en charge "
-            "1 vue logement (une feuille par niveau) ou 2 vues logement "
-            "(une seule feuille multi-niveaux).".format(count)
-        )
-
-    def _classify_multilevel_viewports(self, sheet, expected_levels=2):
-        """09B.2 : détecte les viewports logement d'un modèle multi-niveaux.
-
-        Le repérage est identifié comme en 07D. Tous les autres viewports sont
-        considérés comme vues logement et doivent être au même nombre que les
-        niveaux à représenter.
-        """
-        infos = self._template_plan_viewport_infos(sheet)
-
-        if len(infos) < int(expected_levels or 0):
-            raise ValueError(
-                "Le modèle multi-niveaux doit contenir au moins {} vues logement."
-                .format(expected_levels)
-            )
-
-        warnings = []
-        location_candidates = [
-            info for info in infos
-            if info.filled_regions > 0
-        ]
-        if location_candidates:
-            location_candidates.sort(
-                key=lambda item: (
-                    -item.filled_regions,
-                    item.area,
-                )
-            )
-            location = location_candidates[0]
-            mains = [
-                info for info in infos
-                if info.viewport.Id != location.viewport.Id
-            ]
-        else:
-            location = None
-            mains = list(infos)
-            if len(infos) > int(expected_levels or 0):
-                location = min(infos, key=lambda item: item.area)
-                mains = [
-                    info for info in infos
-                    if info.viewport.Id != location.viewport.Id
-                ]
-                warnings.append(
-                    "09B.2 : repérage déduit par la plus petite emprise de viewport."
-                )
-            else:
-                warnings.append(
-                    "09B.2 : aucun repérage détecté sur le modèle multi-niveaux."
-                )
-        if len(mains) != int(expected_levels or 0):
+    def _multilevel_layout(self, mains, expected_levels):
+        if len(mains) != expected_levels:
             raise ValueError(
                 "Le modèle multi-niveaux doit contenir exactement {} vues "
-                "logement en plus du repérage ; {} ont été détectées."
-                .format(expected_levels, len(mains))
+                "logement ; {} ont été confirmées.".format(expected_levels, len(mains))
             )
-
-        scales = sorted(
-            set(
-                int(getattr(info.view, "Scale", 0) or 0)
-                for info in mains
-            )
-        )
-        if len(scales) != 1 or not scales[0]:
-            raise ValueError(
-                "Les vues logement du modèle multi-niveaux doivent utiliser "
-                "exactement la même échelle."
-            )
-
+        scale = self._main_scale(mains)
         centers = []
         for info in mains:
             center = info.viewport.GetBoxCenter()
@@ -1742,7 +1572,7 @@ class FullGenerationService(object):
             layout_mode = "vertical"
 
         ordered_mains = [item[0] for item in centers]
-        return ordered_mains, location, scales[0], layout_mode, warnings
+        return ordered_mains, scale, layout_mode
 
     def _resolve_source_view(self, housing, model_main_view):
         candidates = list(
@@ -1961,30 +1791,6 @@ class FullGenerationService(object):
             ),
         )
 
-    def _filled_region_count(self, view):
-        from Autodesk.Revit.DB import FilledRegion, FilteredElementCollector
-
-        count = 0
-        seen = set()
-        for view_id in self._annotation_view_ids(view):
-            try:
-                regions = (
-                    FilteredElementCollector(self.document, view_id)
-                    .OfClass(FilledRegion)
-                    .WhereElementIsNotElementType()
-                    .ToElements()
-                )
-            except Exception:
-                regions = []
-
-            for region in regions:
-                key = self._element_id_value(region.Id)
-                if key in seen:
-                    continue
-                seen.add(key)
-                count += 1
-        return count
-
     def _annotation_view_ids(self, view):
         result = [view.Id]
         try:
@@ -1998,22 +1804,6 @@ class FullGenerationService(object):
         except Exception:
             pass
         return result
-
-    def _view_category_count(self, view, built_in_name):
-        from Autodesk.Revit.DB import BuiltInCategory, FilteredElementCollector
-
-        try:
-            category = getattr(BuiltInCategory, built_in_name)
-            return len(
-                list(
-                    FilteredElementCollector(self.document, view.Id)
-                    .OfCategory(category)
-                    .WhereElementIsNotElementType()
-                    .ToElements()
-                )
-            )
-        except Exception:
-            return 0
 
     def _dominant_element_type(self, view, built_in_name):
         from Autodesk.Revit.DB import BuiltInCategory, FilteredElementCollector
@@ -2057,33 +1847,6 @@ class FullGenerationService(object):
             key=lambda value: (-counts[value], value),
         )[0]
         return self.document.GetElement(type_ids[key])
-
-    def _filled_region_type(self, view):
-        from Autodesk.Revit.DB import FilledRegion, FilteredElementCollector
-
-        regions = []
-        seen = set()
-        for view_id in self._annotation_view_ids(view):
-            try:
-                current = (
-                    FilteredElementCollector(self.document, view_id)
-                    .OfClass(FilledRegion)
-                    .WhereElementIsNotElementType()
-                    .ToElements()
-                )
-            except Exception:
-                current = []
-
-            for region in current:
-                key = self._element_id_value(region.Id)
-                if key in seen:
-                    continue
-                seen.add(key)
-                regions.append(region)
-
-        if not regions:
-            return None
-        return self.document.GetElement(regions[0].GetTypeId())
 
     def _selected_or_dominant_type(
         self,

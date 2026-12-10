@@ -600,3 +600,33 @@ continuent d'afficher leur message métier.
 
 **Anti-régression :** `tests/plans_vente/test_stage09_final_ui.py`.
 
+### BUG-PDV-034 — Un plan logement chargé en pochages peut devenir le repérage
+
+**Reproduction :** placer `102` et `REP 102` sur une feuille modèle. Ajouter
+plus de zones remplies graphiques au plan `102` que de zones de repérage
+dans `REP 102`.
+
+**Cause racine :** les anciennes classifications mono-niveau et duplex
+classaient les vues selon le nombre total de zones remplies, puis l'emprise
+du viewport. Le type transmis au moteur était celui de la première zone
+trouvée. La détection du mode, l'aperçu et la génération pouvaient appliquer
+des replis différents à la même feuille.
+
+**Correction :** sélectionner un `FilledRegionType` présent sur la feuille,
+proposer selon les occurrences de ce type, puis confirmer les rôles par
+`UniqueId`. Les services résolvent tous les mêmes rôles. La collecte par
+vue placée restreint les propriétaires aux vues principale et dépendante
+concernées. En cas d'ambiguïté la décision revient à l'utilisateur.
+
+**Règle préventive :** interdire tout choix de rôle par nombre d'annotations,
+par emprise ou par seul nom de vue. Transmettre le type confirmé et vérifier
+les vues placées, le type et les échelles avant réutilisation.
+
+**Anti-régression :** `tests/plans_vente/test_template_roles.py` vérifie la
+collecte filtrée, les propositions et ambiguïtés, le duplex, la restauration
+et les configurations obsolètes. Les appels simulés des services de
+génération vérifient les viewports et le type réellement transmis.
+
+**Recette Revit :** en attente. Contrôler notamment le cadrage d'annotation
+des vues dépendantes et l'ordre des zones d'un duplex selon
+[le protocole de recette](../08_Testing.md#recette-revit--rôles-des-vues-plans-de-vente).
