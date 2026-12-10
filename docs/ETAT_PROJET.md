@@ -904,7 +904,7 @@ et DPI élevé restent à contrôler.
 ## 10 décembre 2026 — Préparation v1.6.1
 
 **Branche** `release/1.6.1`, base `02f116e9d8d591d97e6a10d1f88bc7d9aad5c7d8`.
-**PR** en cours de préparation vers `main`. Dernière release publiée v1.6.0.
+**PR** [#72](https://github.com/midka33/Outils-TAA/pull/72), en brouillon vers `main`. Dernière release publiée v1.6.0.
 
 Le candidat embarque le manifeste v1.6.1 et le seul correctif métier déjà
 fusionné de la PR #71. Notes, tutoriels des quatre modules et checklist de
