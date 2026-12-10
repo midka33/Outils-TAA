@@ -9,6 +9,7 @@ import time
 from pyrevit import forms
 
 from common.wpf_resources import load_resource_dictionary
+from full_generation_service import propose_template_roles
 from plans_vente.defaults import preferred_housing_parameter_index
 from plans_vente.housing_filter import FILTER_OPERATORS
 from plans_vente_advanced_window import PlansVenteAdvancedWindow
@@ -28,6 +29,12 @@ class FilterOperatorChoice(object):
 
     def __str__(self):
         return self.label
+
+
+class TemplateRoleChoice(object):
+    def __init__(self, unique_id, label):
+        self.unique_id = unique_id
+        self.Label = label
 
 
 class SheetTemplateChoice(object):
@@ -64,10 +71,14 @@ class PlansVenteFinalWindow(forms.WPFWindow):
         self._housing_rows = []
         self._sheet_template_choices = []
         self._sheet_templates_loaded = False
+        self._saved_template_roles = {}
+        self._confirmed_template_roles = None
+        self._template_role_catalog = None
+        self._updating_template_roles = False
+        self._role_detection_warning = ""
         self._template_inspection = None
         self._template_preview_path = None
         self._multilevel_mode = "sheet_per_level"
-        self._multilevel_template_info = None
         self._busy = False
         self._analysis_warnings = []
         self._settings = {
@@ -162,6 +173,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             try:
                 saved = self._settings_service.load()
                 self._settings.update(dict(saved.get("settings") or {}))
+                self._saved_template_roles = saved.get("template_roles", {})
                 restored = self._settings_service.match_descriptor(
                     saved.get("active_parameter"),
                     context.parameters,
@@ -414,6 +426,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             diagnostic = self.controller.diagnose_template_zones(
                 choice.unique_id,
                 subcategory_name="Cartouches",
+                template_roles=self._confirmed_template_roles,
             )
             style_counts = diagnostic.get("style_counts", {}) or {}
             styles = sorted(
@@ -456,33 +469,231 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             selected = None
         return str(selected or "").strip()
 
-    def SheetTemplateChanged(self, sender, args):
+    def _invalidate_template_confirmation(self):
+        self._confirmed_template_roles = None
         self._template_inspection = None
-        self._multilevel_template_info = None
+        self._clear_main_view_zone_line_styles()
+        self._clear_preview_overlays()
+        self._refresh_creation_state()
+
+    def SheetTemplateChanged(self, sender, args):
+        self._invalidate_template_confirmation()
+        self._template_preview_path = None
+        self._show_sheet_preview(None, None)
+        self._template_role_catalog = None
+        self.TemplateRolesPanel.IsEnabled = False
+        self.LocationPlanCombo.IsEnabled = False
+        self.ConfirmTemplateRolesButton.IsEnabled = False
+        self.LocationFillCombo.IsEnabled = False
+        self.LocationFillCombo.ItemsSource = []
+        for combo in self._template_role_combos():
+            combo.ItemsSource = []
+
         choice = self._selected_sheet_template()
         if choice is None or self._active_descriptor is None:
-            self.TemplateDetailsText.Text = (
-                "Choisissez une feuille modèle."
-            )
-            self.TemplatePreviewTitle.Text = (
-                "Aucun modèle sélectionné"
-            )
-            self._clear_main_view_zone_line_styles()
-            self._refresh_creation_state()
+            self.TemplateDetailsText.Text = "Choisissez une feuille modèle."
+            self.TemplatePreviewTitle.Text = "Aucun modèle sélectionné"
             return
 
+        self.TemplatePreviewTitle.Text = choice.label
+        try:
+            self._show_template_activity("Lecture des hachures de la feuille modèle…")
+            catalog = self.controller.template_role_catalog(choice.unique_id)
+        except Exception as error:
+            self.TemplateDetailsText.Text = "Lecture de la feuille impossible : {}".format(error)
+            self.StatusText.Text = "Feuille modèle indisponible."
+            return
+        finally:
+            self._hide_template_activity()
+        self._template_role_catalog = catalog
+        views = [TemplateRoleChoice(uid, label) for uid, label in catalog["views"]]
+        self.StatusText.Text = "Choisissez la hachure de repérage."
+        if not views:
+            self.TemplateDetailsText.Text = "La feuille modèle doit contenir au moins un plan d'étage."
+            return
+
+        self.FirstMainPlanCombo.ItemsSource = views
+        self.SecondMainPlanCombo.ItemsSource = [TemplateRoleChoice("", "Aucun")] + views
+        self.LocationPlanCombo.ItemsSource = views
+        fills = [TemplateRoleChoice(uid, label) for uid, label in catalog["types"]]
+        self.LocationFillCombo.ItemsSource = fills + [TemplateRoleChoice("", "Sans repérage")]
+        self.LocationFillCombo.IsEnabled = True
+        self.TemplateDetailsText.Text = (
+            "Choisissez le type de zone remplie utilisé pour la hachure."
+            if fills else "Aucune hachure sur les plans placés. Choisissez Sans repérage."
+        )
+
+        saved = self._saved_template_roles.get(str(choice.unique_id))
+        if not isinstance(saved, dict):
+            return
+        fill_uid = saved.get("filled_region_type_unique_id")
+        if not self._select_role_choice(self.LocationFillCombo, fill_uid):
+            self.TemplateDetailsText.Text = "La hachure mémorisée a changé. Choisissez un type."
+            return
+        # La sélection de la hachure déclenche la proposition. Les rôles
+        # mémorisés la remplacent uniquement si tous les choix sont valides.
+        self._updating_template_roles = True
+        try:
+            main_ids = saved.get("main_view_unique_ids")
+            if not isinstance(main_ids, list) or len(main_ids) not in (1, 2):
+                valid = False
+            else:
+                desired = [main_ids[0], main_ids[1] if len(main_ids) == 2 else "",
+                           saved.get("location_view_unique_id", "")]
+                valid = all([
+                    self._select_role_choice(combo, uid)
+                    for combo, uid in zip(self._template_role_combos(), desired)
+                ])
+        finally:
+            self._updating_template_roles = False
+        if valid and self._apply_confirmed_template(choice, saved):
+            return
+        self.LocationFillChanged(None, None)
+        self.TemplateDetailsText.Text = (
+            "Les rôles mémorisés ne correspondent plus à la feuille. "
+            + self.TemplateDetailsText.Text
+        )
+
+    def _template_role_combos(self):
+        return (self.FirstMainPlanCombo, self.SecondMainPlanCombo, self.LocationPlanCombo)
+
+    @staticmethod
+    def _select_role_choice(combo, unique_id):
+        if unique_id is None:
+            combo.SelectedIndex = -1
+            return False
+        if not unique_id:
+            for index, item in enumerate(combo.ItemsSource or []):
+                if not item.unique_id:
+                    combo.SelectedIndex = index
+                    return True
+            combo.SelectedIndex = -1
+            return True
+        for index, item in enumerate(combo.ItemsSource or []):
+            if item.unique_id == unique_id:
+                combo.SelectedIndex = index
+                return True
+        combo.SelectedIndex = -1
+        return False
+
+    def LocationFillChanged(self, sender, args):
+        fill = self.LocationFillCombo.SelectedItem
+        catalog = self._template_role_catalog
+        if self._updating_template_roles or fill is None or catalog is None:
+            return
+
+        self._invalidate_template_confirmation()
+        self.TemplateRolesPanel.IsEnabled = True
+        self.LocationPlanCombo.IsEnabled = bool(fill.unique_id)
+        main_ids, location_id, self._role_detection_warning = propose_template_roles(
+            catalog, fill.unique_id
+        )
+
+        self._updating_template_roles = True
+        try:
+            self._select_role_choice(self.LocationPlanCombo, location_id)
+            self._select_role_choice(self.FirstMainPlanCombo, main_ids[0] if main_ids else "")
+            self._select_role_choice(self.SecondMainPlanCombo, main_ids[1] if len(main_ids) == 2 else "")
+        finally:
+            self._updating_template_roles = False
+        self._show_role_confirmation_state()
+
+    def TemplateRoleChanged(self, sender, args):
+        if self._updating_template_roles or self.LocationFillCombo.SelectedItem is None:
+            return
+        self._invalidate_template_confirmation()
+        selected_uid = getattr(sender.SelectedItem, "unique_id", "")
+        if selected_uid:
+            self._updating_template_roles = True
+            try:
+                for combo in self._template_role_combos():
+                    if combo != sender and getattr(combo.SelectedItem, "unique_id", "") == selected_uid:
+                        self._select_role_choice(combo, "")
+            finally:
+                self._updating_template_roles = False
+        self._show_role_confirmation_state()
+
+    def _selected_template_roles(self):
+        template = self._selected_sheet_template()
+        fill = self.LocationFillCombo.SelectedItem
+        first, second, location = [
+            getattr(combo.SelectedItem, "unique_id", "")
+            for combo in self._template_role_combos()
+        ]
+        if template is None or fill is None or not first:
+            return None
+        if bool(fill.unique_id) != bool(location):
+            return None
+        mains = [first] + ([second] if second else [])
+        assigned = mains + ([location] if location else [])
+        if (
+            len(assigned) != len(set(assigned))
+            or set(assigned) != set(uid for uid, _label in self._template_role_catalog["views"])
+        ):
+            return None
+        return {
+            "sheet_unique_id": str(template.unique_id),
+            "main_view_unique_ids": mains,
+            "location_view_unique_id": location,
+            "filled_region_type_unique_id": fill.unique_id,
+        }
+
+    def _show_role_confirmation_state(self):
+        ready = self._selected_template_roles() is not None
+        self.ConfirmTemplateRolesButton.IsEnabled = ready
+        self.TemplateDetailsText.Text = "\n".join(filter(None, [
+            self._role_detection_warning,
+            "Vérifiez les vues et confirmez les rôles." if ready else
+            "Attribuez un rôle distinct à chaque plan d'étage placé.",
+        ]))
+
+    def ConfirmTemplateRoles_Click(self, sender, args):
+        roles = self._selected_template_roles()
+        if roles is None:
+            return
+        if not self._apply_confirmed_template(self._selected_sheet_template(), roles):
+            return
+        self._saved_template_roles[roles["sheet_unique_id"]] = roles
+        if self._settings_service is not None:
+            try:
+                self._settings_service.save(
+                    self._settings, self._active_descriptor, self._saved_template_roles
+                )
+            except Exception:
+                self.TemplateDetailsText.Text += (
+                    "\nLes rôles sont confirmés pour cette session. "
+                    "Impossible de les mémoriser pour le projet."
+                )
+
+    def _show_template_activity(self, message):
+        from System import Action
+        from System.Windows import Visibility
+        from System.Windows.Threading import DispatcherPriority
+
+        self.TemplateActivityBar.Visibility = Visibility.Visible
+        self.StatusText.Text = message
+        self.UpdateLayout()
+        self.Dispatcher.Invoke(DispatcherPriority.Render, Action(lambda: None))
+
+    def _hide_template_activity(self):
+        from System.Windows import Visibility
+
+        self.TemplateActivityBar.Visibility = Visibility.Collapsed
+
+    def _apply_confirmed_template(self, choice, roles):
         try:
             inspection = (
                 self.controller.inspect_full_generation_template(
                     choice.unique_id,
                     self._active_descriptor,
+                    template_roles=roles,
                 )
             )
-            self._template_inspection = inspection
             template_mode = self.controller.detect_multilevel_template_mode(
-                choice.unique_id
+                choice.unique_id, template_roles=roles
             )
-            self._multilevel_template_info = template_mode
+            self._template_inspection = inspection
+            self._confirmed_template_roles = roles
             self._multilevel_mode = str(
                 template_mode.get("mode", "sheet_per_level")
             )
@@ -493,52 +704,40 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             self.TemplatePreviewTitle.Text = choice.label
             self._show_sheet_preview(None, None)
             self._refresh_creation_state()
-            return
+            return False
 
+        self.ConfirmTemplateRolesButton.IsEnabled = False
         self.TemplatePreviewTitle.Text = (
             inspection.template_sheet_label
         )
         self._load_main_view_zone_line_styles(choice)
-        self._export_and_show_sheet_preview(choice, inspection)
+        if self._template_preview_path:
+            self._show_sheet_preview(self._template_preview_path, inspection)
+        else:
+            try:
+                self._show_template_activity("Préparation de l’aperçu de la feuille modèle…")
+                self._export_and_show_sheet_preview(choice, inspection)
+            finally:
+                self._hide_template_activity()
+        multilevel_label = (
+            "une feuille pour les deux niveaux"
+            if self._multilevel_mode == "one_sheet"
+            else "une feuille par niveau"
+        )
         self.TemplateDetailsText.Text = (
-            "Échelle logement : 1:{}\n"
-            "Nomenclatures : {}\n"
-            "Repérage : {}\n"
-            "Étiquette : {}\n"
-            "Cote : {}"
+            "Rôles confirmés · Échelle 1:{} · Repérage : {} · Nomenclatures : {}"
+            " · Étiquettes : {} · Cotations : {} · Multiniveau : {}"
         ).format(
             inspection.reference_scale or "?",
+            inspection.location_view_name or "sans repérage",
             len(inspection.schedule_names),
-            inspection.location_view_name or "non détecté",
-            inspection.room_tag_type_name or "non détecté",
-            inspection.dimension_type_name or "non détecté",
+            inspection.room_tag_type_name or "non détectées",
+            inspection.dimension_type_name or "non détectées",
+            multilevel_label,
         )
-        if self._multilevel_template_info is not None:
-            self.TemplateDetailsText.Text += (
-                "\nMulti-niveaux : {}"
-            ).format(
-                self._multilevel_template_info.get(
-                    "summary",
-                    "comportement automatique",
-                )
-            )
-            if hasattr(self, "MultiLevelInfoText"):
-                self.MultiLevelInfoText.Text = (
-                    self._multilevel_template_info.get(
-                        "summary",
-                        "Comportement multi-niveaux détecté automatiquement.",
-                    )
-                )
-
         if inspection.warnings:
-            self.TemplateDetailsText.Text += (
-                "\n\nÀ vérifier :\n- {}"
-            ).format(
-                "\n- ".join(
-                    str(item)
-                    for item in inspection.warnings
-                    if str(item).strip()
-                )
+            self.TemplateDetailsText.Text += "\nÀ vérifier : {}".format(
+                " · ".join(str(item) for item in inspection.warnings if str(item).strip())
             )
             self.StatusText.Text = (
                 "Modèle analysé avec {} avertissement(s)."
@@ -547,6 +746,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             self.StatusText.Text = "Feuille modèle prête."
 
         self._refresh_creation_state()
+        return True
 
     def TemplatePreviewOverlay_SizeChanged(self, sender, args):
         if self._template_inspection is not None:
@@ -763,6 +963,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             and self._active_descriptor is not None
             and self._selected_sheet_template() is not None
             and self._template_inspection is not None
+            and self._confirmed_template_roles is not None
             and not self._busy
         )
         self.CreateBatchButton.IsEnabled = bool(ready)
@@ -974,9 +1175,10 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             template is None
             or self._active_descriptor is None
             or self._template_inspection is None
+            or self._confirmed_template_roles is None
         ):
             forms.alert(
-                "Choisissez une feuille modèle valide avant de lancer la création.",
+                "Confirmez les rôles de la feuille modèle avant de lancer la création.",
                 title="Plans de vente",
                 warn_icon=True,
             )
@@ -996,6 +1198,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             zone_diagnostic = self.controller.diagnose_template_zones(
                 template.unique_id,
                 subcategory_name=line_style,
+                template_roles=self._confirmed_template_roles,
             )
         except Exception as error:
             forms.alert(
@@ -1210,6 +1413,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
                                     housing=housing,
                                     descriptor=self._active_descriptor,
                                     template_sheet_unique_id=template.unique_id,
+                                    template_roles=self._confirmed_template_roles,
                                     allowed_scales=self._settings.get(
                                         "allowed_scales"
                                     ),
@@ -1256,6 +1460,7 @@ class PlansVenteFinalWindow(forms.WPFWindow):
                                 housing=housing,
                                 descriptor=self._active_descriptor,
                                 template_sheet_unique_id=template.unique_id,
+                                template_roles=self._confirmed_template_roles,
                                 allowed_scales=self._settings.get(
                                     "allowed_scales"
                                 ),

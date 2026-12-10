@@ -791,3 +791,38 @@ Si la cause correspond à une nouvelle erreur reproductible, elle doit être ajo
 **CI de la branche de PR :** 375 tests Export réussis, contrat ruban réussi. **CI de release :** le workflow `.github/workflows/release-v1.4.0.yml` relance les tests Export, le ruban, Calculs des pièces et Plans de vente, puis valide le ZIP de distribution sur le SHA exact à publier avant de créer le tag. Ne pas déclarer l'ensemble de ces tests de publication réussi avant l'exécution du workflow.
 
 **Points complémentaires non revendiqués comme testés individuellement :** F2 et clic droit sur chaque type de dossier, ancienne variable `{carnet}` dans une installation migrée, exhaustivité manuelle des quatre combinaisons de sous-dossiers, installation Windows de l'installateur v1.4.0. Voir `docs/release/Preparation_Export_v1.4.0.md` pour la checklist et les limites précises.
+
+## Recette Revit — rôles des vues Plans de vente
+
+**Environnement :** Revit 2025.4, pyRevit 5.x, sur une copie de la maquette
+et des liens utilisés. Charger l'extension issue de la branche du correctif
+et recharger pyRevit. Relever le SHA testé et ouvrir **Plans de vente**.
+
+| Contrôle | Manipulation et résultat attendu |
+|---|---|
+| Pochages | Placer `102` et `REP 102`, avec davantage de pochages sur `102` et au moins un autre type de zone dans `REP 102`. Sélectionner la feuille puis la vraie hachure. Seuls les types présents sur les plans sont proposés avec un nom lisible. Vérifier les rôles et les échelles. Confirmer puis vérifier le type exact et le cadrage du repérage généré. |
+| Ambiguïté | Placer aussi la hachure choisie dans `102`. Vérifier l'avertissement et l'absence de choix imposé. Attribuer manuellement les rôles. Tenter de sélectionner une vue dans deux rôles et vérifier que la première attribution est retirée. La création s'active après confirmation uniquement. Vérifier les deux viewports utilisés. |
+| Sans repérage | Tester une feuille avec une vue principale et sans plan de repérage, même si le plan contient des pochages. Choisir **Sans repérage**. L'aperçu et la génération fonctionnent et aucune vue de repérage n'est créée. Ajouter une légende et une coupe pour vérifier que seules les vues d'étage figurent dans les rôles. |
+| Dépendances | Placer des vues principales et dépendantes. Préparer une région appartenant à la principale et visible dans la dépendante, une hors de son cadrage d'annotation et une provenant d'une dépendante sœur. Contrôler le catalogue et les propositions par rapport aux annotations réellement visibles dans la maquette. Vérifier qu'une ambiguïté reste corrigeable. |
+| Duplex | Tester deux plans logement à la même échelle et un repérage. Vérifier les deux zones dans l'aperçu et l'ordre des niveaux pour les dispositions horizontale et verticale. Essayer un logement mono-niveau avec la même feuille puis un logement multi-niveaux avec une feuille à un seul plan. Changer l'échelle d'un plan du duplex et vérifier que la confirmation est bloquée. |
+| Mémoire | Confirmer deux feuilles, fermer et rouvrir l'outil, puis les resélectionner. Renommer une vue et vérifier la reprise. Retirer un plan placé ou supprimer/remplacer le type mémorisé puis rouvrir la feuille. Une ancienne attribution devenue invalide ne doit pas activer la création. Vérifier aussi que les options avancées restent enregistrées. |
+| Régression V1.1 | Générer des logements natifs et liés, avec des niveaux SITE et des zones de cartouche valides. Contrôler cadrages, étiquettes, cotations, nomenclatures, légendes, cartouche, échelle, repérage, rapport et absence de doublons. Sur un lot long, vérifier l'indicateur et le rapport, y compris si un logement échoue. Contrôler aussi le retour d'activité et la fermeture de l'indicateur lors d'une lecture ou d'un aperçu de feuille long ou en erreur. |
+
+### Recette visuelle de l'étape 2
+
+1. À 1920 × 1080, à 100 % puis à 125 % de mise à l'échelle Windows, ouvrir
+   Plans de vente. Vérifier la visibilité initiale des trois étapes et la
+   lisibilité des champs, à vide puis avec une feuille confirmée.
+2. Confirmer une feuille avec des noms de vues et de types longs. Vérifier
+   que le résumé et les avertissements reviennent à la ligne sur toute la
+   largeur. Contrôler l'aperçu et le parcours au clavier.
+3. Réduire la hauteur disponible ou augmenter le DPI. Faire défiler les
+   étapes 1 et 2 et vérifier que le bouton de création reste visible et ne
+   s'active qu'avec une configuration confirmée et un logement sélectionné.
+
+**Contrôles automatisés de la branche :** 320 tests Plans de vente réussis
+(`PYTHONPATH=OutilsTAA.extension/lib .venv/bin/python -m pytest -q tests/plans_vente`)
+et 1 018 tests réussis au total (`.venv/bin/python -m pytest -q`).
+La référence `326ade60` donnait 999 tests réussis. Les assertions Python,
+les doubles d'API et l'analyse XAML s'exécutent hors Revit. La recette
+ci-dessus reste à effectuer.

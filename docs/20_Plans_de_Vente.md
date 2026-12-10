@@ -80,6 +80,44 @@ Seules les vues `FloorPlan` participent à la détection des vues logement et du
 repérage. Une vue `Legend` est reconnue comme légende et ne compte jamais comme
 une vue logement supplémentaire.
 
+Dans la fenêtre **Plans de vente**, choisissez la feuille modèle, puis la
+**Hachure de repérage**. La liste présente les types de zones remplies présents
+dans les plans d'étage placés sur cette feuille. Choisissez **Sans repérage**
+pour un modèle composé uniquement de vues logement.
+
+Si un seul plan porte la hachure choisie, il est proposé comme repérage et les
+autres plans d'étage comme vues logement. Si plusieurs plans la portent, ou si
+aucun ne la porte, un avertissement invite à attribuer les rôles manuellement.
+Les pochages d'autres types et la taille des vues ne participent pas à la
+proposition. Pour une vue dépendante, la collecte se fait dans le contexte de la
+vue placée et accepte les annotations qu'elle possède ou qui appartiennent à
+sa vue principale. La visibilité au cadrage d'annotation reste à contrôler
+dans Revit.
+
+Vérifiez les libellés et les échelles, corrigez les rôles au besoin, puis cliquez
+sur **Confirmer les rôles**. Chaque plan placé doit avoir un seul rôle. Une
+feuille prend en charge une ou deux vues logement, et au plus un repérage.
+Deux vues logement doivent partager la même échelle. Pour un duplex, l'ordre
+des niveaux suit la disposition des zones de gauche à droite ou de haut en
+bas. Pour un logement mono-niveau sur un modèle à deux vues, le plan principal
+confirmé sert de référence.
+
+L'aperçu annoté, le diagnostic des rectangles et la génération utilisent les
+mêmes rôles. La nouvelle zone remplie de repérage utilise le type choisi.
+L'étape 2 présente la feuille et le repérage à gauche, et les vues du logement
+et le style des lignes à droite. Le bouton **Confirmer les rôles** se trouve sous les champs, suivi du
+résumé sur toute la largeur. Pour les petites
+hauteurs d'écran, les étapes 1 et 2 défilent et l'action de création de
+l'étape 3 reste visible.
+
+Les confirmations sont enregistrées localement par projet et par feuille
+avec les `UniqueId` de la feuille, des vues et du type. Resélectionner une
+feuille déjà configurée restaure les choix valides, y compris si une vue a été
+renommée. Un changement des plans placés, une hachure mémorisée indisponible
+ou des échelles devenues incompatibles exige une nouvelle confirmation.
+Une modification manuelle des rôles ou de la hachure suspend la génération
+jusqu'à confirmation.
+
 Les légendes placées sur le modèle sont replacées sur chaque feuille générée en
 réutilisant la **même vue Legend**. La vue de légende n'est pas dupliquée.
 
@@ -243,16 +281,14 @@ la feuille modèle ou de choisir explicitement, dans le document hôte :
 - le type de cote linéaire.
 
 Chaque liste commence par **Automatique — feuille modèle**. Dans ce mode, le
-moteur conserve la déduction historique à partir des vues et annotations de la
-feuille modèle.
+moteur déduit ces quatre réglages des vues confirmées et de leurs annotations.
 
 Lorsqu'un choix explicite est effectué, son `UniqueId` est transmis à la
 génération. La vue logement et le repérage n'acceptent que des gabarits de plan
 d'étage du document hôte ; les étiquettes et cotes utilisent les types du
 document hôte.
 
-Ces choix restent pour l'instant mémorisés pendant la session de la fenêtre
-Plans de vente. Leur persistance par projet fait l'objet d'un correctif séparé.
+Ces options sont mémorisées localement par projet.
 
 ## 13. Progression, transactions et rapport
 

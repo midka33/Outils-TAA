@@ -873,3 +873,30 @@ Aucun code métier modifié. Fusion après CI finale ; publication et contrôle 
 
 La PR #69 est fusionnée dans main ; le tag v1.6.0 pointe sur `1c107768f128418a240ce1e816af2afba5c5e96d` (comparaison GitHub identique). La [release stable](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0) est publiée, ni brouillon ni prérelease. CI de publication sur ce SHA : [run 47318655650](https://github.com/midka33/Outils-TAA/actions/runs/47318655650) vert, 570 tests Export/transverses dont Paramètres, 3 ruban, 125 Calculs, 301 Plans de vente, soit 999 réussis ; 44 tests Paramètres ciblés réexécutés (déjà compris). Les workflows Export 47318655594, Calculs 47318655535 et ruban 47318656028 sont également verts.
 ZIP de 241 entrées avec les deux commandes Paramètres, manifeste stable vérifié, exactement cinq assets publiés et retéléchargés par la CI ; cinq SHA-256 conformes. SHA-256 ZIP : `cd1e94c49b6c426bdf2d80df98f9416b913d56dd04b266dc97afb4d024b8ae3d`. Tag v1.5.0 inchangé. Aucun code métier modifié dans la PR de release ; recette de l'installation du ZIP sur Windows/Revit et campagne collaborative SMB multi-postes restent à réaliser avant déploiement général. Cette clôture est documentaire et ne modifie pas le tag publié.
+
+## 10 décembre 2026 — Plans de vente, rôles des vues de feuille modèle
+
+**Branche** `fix/plans-vente-template-view-detection`, base vérifiée
+`326ade60bdd5c879f302f91cbacb8a638ad8d216` sur `origin/main`.
+**PR** [#71](https://github.com/midka33/Outils-TAA/pull/71), en brouillon vers `main`.
+
+**Implémenté.** La fenêtre propose les hachures des plans placés, puis les
+rôles d'après le type choisi. Une attribution ambiguë peut être corrigée
+avant confirmation. Les `UniqueId` sont mémorisés localement par projet
+et par feuille. Les rôles confirmés pilotent l'aperçu, les zones du
+cartouche et la génération mono-niveau et duplex. Le type choisi est transmis
+au moteur de repérage. Registre BUG-PDV-034, documentation Plans de vente,
+protocole de recette, roadmap et changelog actualisés.
+
+**Mise en page WPF.** L'étape 2 répartit les six champs en deux colonnes
+égales et affiche le résumé sous la confirmation sur toute la largeur. L'étape 3
+reste visible sous les deux étapes défilantes. Le contrôle visuel standard
+et à DPI élevé figure dans le protocole de recette.
+
+**Tests automatisés réussis.** 320 Plans de vente et 1 018 au total sous Python
+hors Revit. La base vérifiée a donné 999 réussites. Les vues dépendantes et
+l'intégration WPF sont encore à vérifier dans Revit.
+
+**Prochaine action.** Recetter sur une copie de maquette dans Revit 2025.4 /
+pyRevit 5.x à l'aide du [protocole](08_Testing.md#recette-revit--rôles-des-vues-plans-de-vente).
+La recette utilisateur reste requise avant la fusion.
