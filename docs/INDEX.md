@@ -72,6 +72,11 @@ La spécification de développement détaillée des étapes 01 à 09 est archiv�
 
 **Référence actuelle :** [`26_Deploiement_Agence.md`](26_Deploiement_Agence.md) — extension unique sur serveur, chemins pyRevit référencés sur les postes, mises à jour centralisées, précautions de redémarrage, sauvegarde et retour arrière. Mode de déploiement de référence confirmé le 12/11/2026 ; installateur CMD conservé comme alternative.
 
+## Outils TAA v1.6.1 — candidat à la livraison
+
+- [Notes](release/Notes_v1.6.1.md) · [Préparation et publication](release/Preparation_v1.6.1.md).
+- [Tutoriel Export](release/Tutoriel_Export_v1.6.1.md) · [Calculs des pièces](release/Tutoriel_Calculs_Pieces_v1.6.1.md) · [Plans de vente](release/Tutoriel_Plans_de_Vente_v1.6.1.md) · [Paramètres](release/Tutoriel_Parametres_v1.6.1.md).
+
 ## Outils TAA v1.6.0 — livraison
 
 - [Notes v1.6.0](release/Notes_v1.6.0.md) · [Préparation et contrôles](release/Preparation_v1.6.0.md).

@@ -27,6 +27,14 @@ Suite d'outils métier développée pour **Autodesk Revit 2025.4** avec **pyRevi
 | **Annotation** | 📋 Planifié |
 | **Utilitaires** | 📋 Planifié |
 
+## Version corrective v1.6.1 en préparation
+
+Correctif Plans de vente issu de la PR #71, validé par l'utilisateur dans
+Revit 2025.4 sur le parcours feuille, hachure, rôles, interface et aperçu.
+La dernière version publiée est v1.6.0.
+
+[Notes v1.6.1](docs/release/Notes_v1.6.1.md) · [Préparation](docs/release/Preparation_v1.6.1.md) · [Tutoriel Plans de vente](docs/release/Tutoriel_Plans_de_Vente_v1.6.1.md).
+
 ## Release v1.6.0 — Outils TAA
 
 **[Release v1.6.0 publiée le 4 décembre 2026](https://github.com/midka33/Outils-TAA/releases/tag/v1.6.0)** sur le commit `1c10776` ; 999 tests réussis, ZIP et quatre tutoriels vérifiés après téléchargement. Version cumulative : PR #62 à #68. Deux nouvelles commandes Paramètres, correction de l'héritage des sous-dossiers automatiques, Export compact avec révision active en bleu et repères de glisser-déposer.
