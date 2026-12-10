@@ -878,7 +878,7 @@ ZIP de 241 entrées avec les deux commandes Paramètres, manifeste stable vérif
 
 **Branche** `fix/plans-vente-template-view-detection`, base vérifiée
 `326ade60bdd5c879f302f91cbacb8a638ad8d216` sur `origin/main`.
-**PR** en cours de publication vers `main`.
+**PR** [#71](https://github.com/midka33/Outils-TAA/pull/71), en brouillon vers `main`.
 
 **Implémenté.** La fenêtre propose les hachures des plans placés, puis les
 rôles d'après le type choisi. Une attribution ambiguë peut être corrigée
