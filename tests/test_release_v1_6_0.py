@@ -1,16 +1,9 @@
 # -*- coding: utf-8 -*-
-"""Contrats de la livraison v1.6.0 et de son manifeste."""
-import json
+"""Contrats de la livraison v1.6.0."""
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-EXT = ROOT / "OutilsTAA.extension"
 RELEASE = ROOT / "docs" / "release"
-
-
-def test_current_manifest_is_stable_and_matches_release():
-    data = json.loads((EXT / "version.json").read_text(encoding="utf-8"))
-    assert data == {"version": "1.6.0", "channel": "stable", "last_published": "1.6.0"}
 
 
 def test_release_covers_new_and_existing_modules():

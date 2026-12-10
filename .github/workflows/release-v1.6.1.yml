@@ -1,0 +1,56 @@
+name: Preparation Outils TAA v1.6.1
+
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/release-v1.6.1.yml"
+      - ".github/scripts/package-v1.6.1.sh"
+      - "OutilsTAA.extension/**"
+      - "tests/**"
+      - "docs/release/**v1.6.1.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publication-v1.6.1
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    name: Verifier le code et preparer les livrables
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Installer pytest
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Tests Export et Parametres
+        run: >-
+          python -m pytest tests OutilsTAA.extension/OutilsTAA.tab/Export.panel/tests
+          --ignore=tests/calculation --ignore=tests/plans_vente
+          --ignore=tests/test_export_ribbon_contract.py --import-mode=importlib -q
+      - name: Tests Parametres cibles (sous-ensemble)
+        run: python -m pytest tests/test_room_parameter_engines.py tests/test_room_parameter_wpf_contract.py -q
+      - name: Contrat ruban
+        run: python -m pytest tests/test_export_ribbon_contract.py -q
+      - name: Tests Calculs des pieces
+        run: python -m pytest tests/calculation -q
+      - name: Tests Plans de vente
+        env:
+          PYTHONPATH: ${{ github.workspace }}/OutilsTAA.extension/lib
+        run: python -m pytest tests/plans_vente -q
+      - name: Construire et verifier les livrables
+        run: bash .github/scripts/package-v1.6.1.sh dist
+      - name: Conserver les livrables et sommes de controle
+        uses: actions/upload-artifact@v4
+        with:
+          name: outils-taa-v1.6.1
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30

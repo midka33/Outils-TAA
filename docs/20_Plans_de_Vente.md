@@ -121,6 +121,10 @@ jusqu'à confirmation.
 Les légendes placées sur le modèle sont replacées sur chaque feuille générée en
 réutilisant la **même vue Legend**. La vue de légende n'est pas dupliquée.
 
+Le parcours feuille, hachure, rôles, disposition en deux colonnes et aperçu a
+été validé par l'utilisateur dans Revit 2025.4 sur la PR #71. Les cas duplex,
+vues dépendantes complexes et DPI élevé restent à vérifier.
+
 ## 4. Sources Revit liées
 
 `SourceRoom` conserve pour chaque pièce liée :

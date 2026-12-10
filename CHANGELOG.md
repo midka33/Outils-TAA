@@ -6,9 +6,11 @@ Le format suit les principes de *Keep a Changelog*.
 
 ## [Unreleased]
 
+## [1.6.1] — candidat
+
 ### Corrigé
 
-- Plans de vente : choix de la hachure sur la feuille modèle, proposition des rôles par type de zone remplie et confirmation réutilisable par feuille. Les vues confirmées pilotent l'aperçu et les générations mono-niveau et duplex (BUG-PDV-034). Recette Revit en attente.
+- Plans de vente : choix de la hachure sur la feuille modèle, proposition des rôles par type de zone remplie et confirmation réutilisable par feuille. Les vues confirmées pilotent l'aperçu et les générations mono-niveau et duplex (BUG-PDV-034). Parcours feuille, hachure, rôles, interface et aperçu validé par l'utilisateur dans Revit 2025.4. Les cas duplex, vues dépendantes complexes et DPI élevé restent à contrôler.
 
 ## [1.6.0] — 2026-12-04 — Paramètres et Export compact
 

@@ -878,7 +878,7 @@ ZIP de 241 entrées avec les deux commandes Paramètres, manifeste stable vérif
 
 **Branche** `fix/plans-vente-template-view-detection`, base vérifiée
 `326ade60bdd5c879f302f91cbacb8a638ad8d216` sur `origin/main`.
-**PR** [#71](https://github.com/midka33/Outils-TAA/pull/71), en brouillon vers `main`.
+**PR** [#71](https://github.com/midka33/Outils-TAA/pull/71), fusionnée dans `main` au SHA `02f116e9d8d591d97e6a10d1f88bc7d9aad5c7d8`.
 
 **Implémenté.** La fenêtre propose les hachures des plans placés, puis les
 rôles d'après le type choisi. Une attribution ambiguë peut être corrigée
@@ -894,9 +894,25 @@ reste visible sous les deux étapes défilantes. Le contrôle visuel standard
 et à DPI élevé figure dans le protocole de recette.
 
 **Tests automatisés réussis.** 320 Plans de vente et 1 018 au total sous Python
-hors Revit. La base vérifiée a donné 999 réussites. Les vues dépendantes et
-l'intégration WPF sont encore à vérifier dans Revit.
+hors Revit. La base vérifiée a donné 999 réussites.
 
-**Prochaine action.** Recetter sur une copie de maquette dans Revit 2025.4 /
-pyRevit 5.x à l'aide du [protocole](08_Testing.md#recette-revit--rôles-des-vues-plans-de-vente).
-La recette utilisateur reste requise avant la fusion.
+**Recette utilisateur.** Sélection feuille et hachure, détection, confirmation et
+correction des rôles, deux colonnes, visibilité des étapes et du bouton de
+création, et aperçu validés dans Revit 2025.4. Duplex, vues dépendantes complexes
+et DPI élevé restent à contrôler.
+
+## 10 décembre 2026 — Préparation v1.6.1
+
+**Branche** `release/1.6.1`, base `02f116e9d8d591d97e6a10d1f88bc7d9aad5c7d8`.
+**PR** en cours de préparation vers `main`. Dernière release publiée v1.6.0.
+
+Le candidat embarque le manifeste v1.6.1 et le seul correctif métier déjà
+fusionné de la PR #71. Notes, tutoriels des quatre modules et checklist de
+publication préparés. Le workflow produit un ZIP, quatre tutoriels et les
+preuves de contrôle sur le SHA testé. Il prépare les assets avec un accès
+GitHub en lecture. Contrôles locaux hors Revit : 1 019 tests réussis, dont
+320 Plans de vente.
+
+**Prochaine action.** Revue indépendante et accord explicite, puis contrôle de
+l'installation pilote Windows/Revit avant la publication du SHA vérifié.
+[Checklist de publication](release/Preparation_v1.6.1.md).

@@ -1,5 +1,13 @@
 # Roadmap Outils TAA
 
+## Livraison v1.6.1 — préparation
+
+- [x] Validation Revit 2025.4 de la sélection, des rôles, de l'interface et de l'aperçu par l'utilisateur, puis fusion de la PR #71.
+- [ ] Revue indépendante et accord explicite sur la PR de release.
+- [ ] Vérification de l'installation pilote et publication du SHA approuvé.
+
+[Checklist v1.6.1](docs/release/Preparation_v1.6.1.md).
+
 ## Livraison v1.6.0 — 4 décembre 2026
 
 - [x] PR #64–66 : Paramètres, deux commandes et recette utilisateur.
@@ -187,7 +195,8 @@ La priorité est de finaliser les tests et corrections de la V1, puis de la sort
 ## Phase 4 — Plans de vente
 
 - [x] Corriger la confusion entre vues logement et repérage par sélection de la hachure et confirmation des rôles (BUG-PDV-034).
-- [ ] Recetter le correctif dans Revit 2025.4 / pyRevit 5.x sur une copie de maquette avant intégration.
+- [x] Recette utilisateur Revit 2025.4 du parcours feuille, hachure, rôles, interface et aperçu (PR #71).
+- [ ] Recette complémentaire duplex, vues dépendantes complexes et DPI élevé.
 
 **Statut : V1.1 fichiers liés validée le 20 octobre 2026 — intégrée par la PR #28 et livrée dans Outils TAA v1.3.0.**
 Spécification de référence : `docs/20_Plans_de_Vente.md`.

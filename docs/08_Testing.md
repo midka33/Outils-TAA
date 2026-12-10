@@ -824,5 +824,7 @@ et recharger pyRevit. Relever le SHA testé et ouvrir **Plans de vente**.
 (`PYTHONPATH=OutilsTAA.extension/lib .venv/bin/python -m pytest -q tests/plans_vente`)
 et 1 018 tests réussis au total (`.venv/bin/python -m pytest -q`).
 La référence `326ade60` donnait 999 tests réussis. Les assertions Python,
-les doubles d'API et l'analyse XAML s'exécutent hors Revit. La recette
-ci-dessus reste à effectuer.
+les doubles d'API et l'analyse XAML s'exécutent hors Revit. L'utilisateur a validé le parcours feuille et hachure, les rôles, la
+disposition, la visibilité des étapes et du bouton, ainsi que l'aperçu dans
+Revit 2025.4. La recette complémentaire reste ouverte pour le duplex, les
+vues dépendantes complexes et le DPI élevé.

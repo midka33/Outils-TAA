@@ -627,6 +627,7 @@ collecte filtrée, les propositions et ambiguïtés, le duplex, la restauration
 et les configurations obsolètes. Les appels simulés des services de
 génération vérifient les viewports et le type réellement transmis.
 
-**Recette Revit :** en attente. Contrôler notamment le cadrage d'annotation
-des vues dépendantes et l'ordre des zones d'un duplex selon
+**Recette Revit :** l'utilisateur a validé le parcours feuille et hachure,
+les rôles, l'interface et l'aperçu dans Revit 2025.4 (PR #71). Restent à
+contrôler les vues dépendantes complexes, le duplex et le DPI élevé selon
 [le protocole de recette](../08_Testing.md#recette-revit--rôles-des-vues-plans-de-vente).
