@@ -104,6 +104,12 @@ confirmé sert de référence.
 
 L'aperçu annoté, le diagnostic des rectangles et la génération utilisent les
 mêmes rôles. La nouvelle zone remplie de repérage utilise le type choisi.
+L'étape 2 présente la feuille et le repérage à gauche, et les vues du logement
+et le style des lignes à droite. Le bouton **Confirmer les rôles** se trouve sous les champs, suivi du
+résumé sur toute la largeur. Pour les petites
+hauteurs d'écran, les étapes 1 et 2 défilent et l'action de création de
+l'étape 3 reste visible.
+
 Les confirmations sont enregistrées localement par projet et par feuille
 avec les `UniqueId` de la feuille, des vues et du type. Resélectionner une
 feuille déjà configurée restaure les choix valides, y compris si une vue a été

@@ -4,8 +4,10 @@
     Title="Plans de vente — Outils TAA"
     Width="1420"
     Height="920"
-    MinWidth="1180"
-    MinHeight="780"
+    MinWidth="900"
+    MinHeight="420"
+    MaxWidth="{Binding Width, Source={x:Static SystemParameters.WorkArea}}"
+    MaxHeight="{Binding Height, Source={x:Static SystemParameters.WorkArea}}"
     WindowStartupLocation="CenterScreen"
     Background="{DynamicResource TAABackgroundBrush}"
     FontFamily="Segoe UI"
@@ -138,276 +140,272 @@
                 <ColumnDefinition Width="44*"/>
             </Grid.ColumnDefinitions>
 
-            <!-- Colonne gauche -->
-            <ScrollViewer Grid.Column="0"
-                          VerticalScrollBarVisibility="Auto"
-                          HorizontalScrollBarVisibility="Disabled">
-                <StackPanel>
+            <!-- Étapes de configuration avec défilement de secours -->
+            <Grid Grid.Column="0">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
 
-                    <!-- Etape 1 -->
-                    <Border Style="{StaticResource PDVCard}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="46"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource PDVStepCircle}">
-                                    <TextBlock Text="1" Foreground="White"
-                                               FontWeight="SemiBold" FontSize="15"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Grid.Column="1"
-                                           Text="Portée de génération"
-                                           FontSize="17"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <CheckBox x:Name="IncludeLinksCheck"
-                                      Content="Inclure les pièces des fichiers Revit liés"
-                                      Margin="0,14,0,0" IsChecked="False"
-                                      Click="IncludeLinksChanged"/>
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="46*"/>
-                                    <ColumnDefinition Width="14"/>
-                                    <ColumnDefinition Width="54*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <RadioButton x:Name="AllHousingRadio"
-                                                 Content="Tous les logements du modèle"
-                                                 IsChecked="True"
-                                                 Checked="ScopeModeChanged"/>
-                                    <RadioButton x:Name="FilteredHousingRadio"
-                                                 Content="Filtrer les logements"
-                                                 Margin="0,8,0,0"
-                                                 Checked="ScopeModeChanged"/>
-
-                                    <Grid x:Name="FilterPanel"
-                                          Margin="24,12,0,0"
-                                          IsEnabled="False">
-                                        <Grid.RowDefinitions>
-                                            <RowDefinition Height="Auto"/>
-                                            <RowDefinition Height="6"/>
-                                            <RowDefinition Height="Auto"/>
-                                        </Grid.RowDefinitions>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="1.25*"/>
-                                            <ColumnDefinition Width="8"/>
-                                            <ColumnDefinition Width="1*"/>
-                                            <ColumnDefinition Width="8"/>
-                                            <ColumnDefinition Width="1.1*"/>
-                                        </Grid.ColumnDefinitions>
-
-                                        <TextBlock Grid.Row="0" Grid.Column="0"
-                                                   Text="Paramètre"
-                                                   Style="{DynamicResource TAASecondaryText}"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="2"
-                                                   Text="Condition"
-                                                   Style="{DynamicResource TAASecondaryText}"/>
-                                        <TextBlock Grid.Row="0" Grid.Column="4"
-                                                   Text="Valeur"
-                                                   Style="{DynamicResource TAASecondaryText}"/>
-
-                                        <ComboBox x:Name="FilterParameterCombo"
-                                                  Grid.Row="2" Grid.Column="0"
-                                                  DisplayMemberPath="label"
-                                                  SelectionChanged="FilterChoiceChanged"
-                                                  Style="{DynamicResource TAAComboBox}"/>
-                                        <ComboBox x:Name="FilterOperatorCombo"
-                                                  Grid.Row="2" Grid.Column="2"
-                                                  DisplayMemberPath="label"
-                                                  SelectionChanged="FilterChoiceChanged"
-                                                  Style="{DynamicResource TAAComboBox}"/>
-                                        <TextBox x:Name="FilterValueTextBox"
-                                                 Grid.Row="2" Grid.Column="4"
-                                                 TextChanged="FilterValueChanged"
-                                                 Style="{DynamicResource TAATextBox}"/>
-                                    </Grid>
-
-                                    <Border Margin="0,14,0,0"
-                                            Padding="10"
-                                            Background="#FFF2EB"
-                                            CornerRadius="5">
-                                        <TextBlock x:Name="ScopeSummaryText"
-                                                   Text="Analyse des logements..."
-                                                   Foreground="{DynamicResource TAATextBrush}"/>
+                <ScrollViewer Grid.Row="0"
+                              VerticalScrollBarVisibility="Auto"
+                              HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <!-- Etape 1 -->
+                        <Border Style="{StaticResource PDVCard}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="46"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource PDVStepCircle}">
+                                        <TextBlock Text="1" Foreground="White"
+                                                   FontWeight="SemiBold" FontSize="15"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
                                     </Border>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
-                                    <DataGrid x:Name="HousingGrid"
-                                              Height="190"
-                                              AutoGenerateColumns="False"
-                                              Style="{StaticResource PDVHousingGrid}"
-                                              RowStyle="{StaticResource PDVHousingRow}"
-                                              CellStyle="{StaticResource PDVHousingCell}">
-                                        <DataGrid.Columns>
-                                            <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="*"/>
-                                            <DataGridTextColumn Header="Logement"
-                                                                Binding="{Binding Key}"
-                                                                Width="*"/>
-                                            <DataGridTextColumn Header="Pièces"
-                                                                Binding="{Binding RoomCount}"
-                                                                Width="72"/>
-                                            <DataGridTextColumn Header="Niveaux"
-                                                                Binding="{Binding LevelCount}"
-                                                                Width="72"/>
-                                        </DataGrid.Columns>
-                                    </DataGrid>
-                                    <TextBlock x:Name="HousingGridCaption"
-                                               Margin="0,5,0,0"
-                                               HorizontalAlignment="Right"
-                                               Style="{DynamicResource TAASecondaryText}"/>
-                                </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Etape 2 -->
-                    <Border Margin="0,14,0,0" Style="{StaticResource PDVCard}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="46"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource PDVStepCircle}">
-                                    <TextBlock Text="2" Foreground="White"
-                                               FontWeight="SemiBold" FontSize="15"
-                                               HorizontalAlignment="Center"
+                                    <TextBlock Grid.Column="1"
+                                               Text="Portée de génération"
+                                               FontSize="17"
+                                               FontWeight="SemiBold"
                                                VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Grid.Column="1"
-                                           Text="Choix de la feuille modèle"
-                                           FontSize="17"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </Grid>
+                                </Grid>
 
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="48*"/>
-                                    <ColumnDefinition Width="16"/>
-                                    <ColumnDefinition Width="52*"/>
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Modèle de feuille"
-                                               Margin="0,0,0,4"/>
-                                    <ComboBox x:Name="SheetTemplateCombo"
-                                              DisplayMemberPath="Label"
-                                              DropDownOpened="SheetTemplateDropDownOpened"
-                                              SelectionChanged="SheetTemplateChanged"
-                                              Style="{DynamicResource TAAComboBox}"/>
-                                    <TextBlock Text="Hachure de repérage" Margin="0,8,0,4"/>
-                                    <ComboBox x:Name="LocationFillCombo"
-                                              DisplayMemberPath="Label"
-                                              SelectionChanged="LocationFillChanged"
-                                              IsEnabled="False"
-                                              Style="{DynamicResource TAAComboBox}"/>
-                                    <ProgressBar x:Name="TemplateActivityBar"
-                                                 IsIndeterminate="True"
-                                                 Visibility="Collapsed"
-                                                 Height="4" Margin="0,6,0,0"
-                                                 Foreground="{DynamicResource TAABrandOrangeBrush}"
-                                                 AutomationProperties.Name="Analyse de la feuille modèle"/>
-                                    <StackPanel x:Name="TemplateRolesPanel" IsEnabled="False">
-                                        <TextBlock Text="Plan principal du logement" Margin="0,8,0,4"/>
+                                <CheckBox x:Name="IncludeLinksCheck"
+                                          Content="Inclure les pièces des fichiers Revit liés"
+                                          Margin="0,10,0,0" IsChecked="False"
+                                          Click="IncludeLinksChanged"/>
+                                <Grid Margin="0,10,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="46*"/>
+                                        <ColumnDefinition Width="14"/>
+                                        <ColumnDefinition Width="54*"/>
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0">
+                                        <RadioButton x:Name="AllHousingRadio"
+                                                     Content="Tous les logements du modèle"
+                                                     IsChecked="True"
+                                                     Checked="ScopeModeChanged"/>
+                                        <RadioButton x:Name="FilteredHousingRadio"
+                                                     Content="Filtrer les logements"
+                                                     Margin="0,8,0,0"
+                                                     Checked="ScopeModeChanged"/>
+
+                                        <Grid x:Name="FilterPanel"
+                                              Margin="24,12,0,0"
+                                              IsEnabled="False">
+                                            <Grid.RowDefinitions>
+                                                <RowDefinition Height="Auto"/>
+                                                <RowDefinition Height="6"/>
+                                                <RowDefinition Height="Auto"/>
+                                            </Grid.RowDefinitions>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="1.25*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="1*"/>
+                                                <ColumnDefinition Width="8"/>
+                                                <ColumnDefinition Width="1.1*"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBlock Grid.Row="0" Grid.Column="0"
+                                                       Text="Paramètre"
+                                                       Style="{DynamicResource TAASecondaryText}"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="2"
+                                                       Text="Condition"
+                                                       Style="{DynamicResource TAASecondaryText}"/>
+                                            <TextBlock Grid.Row="0" Grid.Column="4"
+                                                       Text="Valeur"
+                                                       Style="{DynamicResource TAASecondaryText}"/>
+
+                                            <ComboBox x:Name="FilterParameterCombo"
+                                                      Grid.Row="2" Grid.Column="0"
+                                                      DisplayMemberPath="label"
+                                                      SelectionChanged="FilterChoiceChanged"
+                                                      Style="{DynamicResource TAAComboBox}"/>
+                                            <ComboBox x:Name="FilterOperatorCombo"
+                                                      Grid.Row="2" Grid.Column="2"
+                                                      DisplayMemberPath="label"
+                                                      SelectionChanged="FilterChoiceChanged"
+                                                      Style="{DynamicResource TAAComboBox}"/>
+                                            <TextBox x:Name="FilterValueTextBox"
+                                                     Grid.Row="2" Grid.Column="4"
+                                                     TextChanged="FilterValueChanged"
+                                                     Style="{DynamicResource TAATextBox}"/>
+                                        </Grid>
+
+                                        <Border Margin="0,10,0,0"
+                                                Padding="10"
+                                                Background="#FFF2EB"
+                                                CornerRadius="5">
+                                            <TextBlock x:Name="ScopeSummaryText"
+                                                       Text="Analyse des logements..."
+                                                       Foreground="{DynamicResource TAATextBrush}"/>
+                                        </Border>
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Column="2">
+                                        <DataGrid x:Name="HousingGrid"
+                                                  Height="162"
+                                                  AutoGenerateColumns="False"
+                                                  Style="{StaticResource PDVHousingGrid}"
+                                                  RowStyle="{StaticResource PDVHousingRow}"
+                                                  CellStyle="{StaticResource PDVHousingCell}">
+                                            <DataGrid.Columns>
+                                                <DataGridTextColumn Header="Source" Binding="{Binding Source}" Width="*"/>
+                                                <DataGridTextColumn Header="Logement"
+                                                                    Binding="{Binding Key}"
+                                                                    Width="*"/>
+                                                <DataGridTextColumn Header="Pièces"
+                                                                    Binding="{Binding RoomCount}"
+                                                                    Width="72"/>
+                                                <DataGridTextColumn Header="Niveaux"
+                                                                    Binding="{Binding LevelCount}"
+                                                                    Width="72"/>
+                                            </DataGrid.Columns>
+                                        </DataGrid>
+                                        <TextBlock x:Name="HousingGridCaption"
+                                                   Margin="0,5,0,0"
+                                                   HorizontalAlignment="Right"
+                                                   Style="{DynamicResource TAASecondaryText}"/>
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Etape 2 -->
+                        <Border Margin="0,10,0,0" Style="{StaticResource PDVCard}">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="46"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Grid.Column="0" Style="{StaticResource PDVStepCircle}">
+                                        <TextBlock Text="2" Foreground="White"
+                                                   FontWeight="SemiBold" FontSize="15"
+                                                   HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center"/>
+                                    </Border>
+                                    <TextBlock Grid.Column="1"
+                                               Text="Choix de la feuille modèle"
+                                               FontSize="17"
+                                               FontWeight="SemiBold"
+                                               VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <Grid Margin="0,8,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="16"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0">
+                                        <TextBlock Text="Modèle de feuille" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                        <ComboBox x:Name="SheetTemplateCombo"
+                                                  DisplayMemberPath="Label"
+                                                  DropDownOpened="SheetTemplateDropDownOpened"
+                                                  SelectionChanged="SheetTemplateChanged"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                        <TextBlock Text="Hachure de repérage" Margin="0,6,0,4" TextWrapping="Wrap"/>
+                                        <ComboBox x:Name="LocationFillCombo"
+                                                  DisplayMemberPath="Label"
+                                                  SelectionChanged="LocationFillChanged"
+                                                  IsEnabled="False"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                        <TextBlock Text="Plan de repérage" Margin="0,6,0,4" TextWrapping="Wrap"/>
+                                        <ComboBox x:Name="LocationPlanCombo"
+                                                  IsEnabled="False"
+                                                  DisplayMemberPath="Label"
+                                                  SelectionChanged="TemplateRoleChanged"
+                                                  Style="{DynamicResource TAAComboBox}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" x:Name="TemplateRolesPanel" IsEnabled="False">
+                                        <TextBlock Text="Plan principal du logement" Margin="0,0,0,4" TextWrapping="Wrap"/>
                                         <ComboBox x:Name="FirstMainPlanCombo"
                                                   DisplayMemberPath="Label"
                                                   SelectionChanged="TemplateRoleChanged"
                                                   Style="{DynamicResource TAAComboBox}"/>
-                                        <TextBlock Text="Deuxième plan du logement (facultatif)" Margin="0,8,0,4"/>
+                                        <TextBlock Text="Deuxième plan du logement (facultatif)" Margin="0,6,0,4" TextWrapping="Wrap"/>
                                         <ComboBox x:Name="SecondMainPlanCombo"
                                                   DisplayMemberPath="Label"
                                                   SelectionChanged="TemplateRoleChanged"
                                                   Style="{DynamicResource TAAComboBox}"/>
-                                        <TextBlock Text="Plan de repérage" Margin="0,8,0,4"/>
-                                        <ComboBox x:Name="LocationPlanCombo"
-                                                  DisplayMemberPath="Label"
-                                                  SelectionChanged="TemplateRoleChanged"
+                                        <TextBlock Text="Lignes des zones des vues principales" Margin="0,6,0,4" TextWrapping="Wrap"/>
+                                        <ComboBox x:Name="MainViewZoneLineStyleCombo"
+                                                  IsEnabled="False"
                                                   Style="{DynamicResource TAAComboBox}"/>
-                                        <Button x:Name="ConfirmTemplateRolesButton"
-                                                Content="Confirmer les rôles"
-                                                Margin="0,8,0,0"
-                                                HorizontalAlignment="Left"
-                                                Style="{DynamicResource TAASecondaryButton}"
-                                                Click="ConfirmTemplateRoles_Click"/>
                                     </StackPanel>
-                                    <TextBlock Text="Lignes des zones des vues principales"
-                                               Margin="0,8,0,4"
-                                               Style="{DynamicResource TAASecondaryText}"/>
-                                    <ComboBox x:Name="MainViewZoneLineStyleCombo"
-                                              IsEnabled="False"
-                                              Style="{DynamicResource TAAComboBox}"/>
-                                </StackPanel>
-                                <TextBlock Grid.Column="2"
-                                           x:Name="TemplateDetailsText"
+                                </Grid>
+                                <Button x:Name="ConfirmTemplateRolesButton"
+                                        Content="Confirmer les rôles"
+                                        Margin="0,8,0,0"
+                                        HorizontalAlignment="Left"
+                                        IsEnabled="False"
+                                        Style="{DynamicResource TAASecondaryButton}"
+                                        Click="ConfirmTemplateRoles_Click"/>
+                                <TextBlock x:Name="TemplateDetailsText"
+                                           Margin="0,6,0,0"
+                                           FontSize="13"
                                            TextWrapping="Wrap"
                                            Text="Choisissez une feuille modèle."
-                                           VerticalAlignment="Center"
                                            Style="{DynamicResource TAASecondaryText}"/>
-                            </Grid>
+                                <ProgressBar x:Name="TemplateActivityBar"
+                                             IsIndeterminate="True"
+                                             Visibility="Collapsed"
+                                             Height="4" Margin="0,4,0,0"
+                                             Foreground="{DynamicResource TAABrandOrangeBrush}"
+                                             AutomationProperties.Name="Analyse de la feuille modèle"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <!-- Étape 3 visible pendant le défilement -->
+                <Border Grid.Row="1" Margin="0,10,0,0" Style="{StaticResource PDVCard}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="46"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0" VerticalAlignment="Center" Style="{StaticResource PDVStepCircle}">
+                            <TextBlock Text="3" Foreground="White"
+                                       FontWeight="SemiBold" FontSize="15"
+                                       HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Text="Création des plans de vente"
+                                       FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                            <TextBlock x:Name="CreationInfoText"
+                                       Margin="0,2,0,0"
+                                       Style="{DynamicResource TAASecondaryText}"/>
                         </StackPanel>
-                    </Border>
-
-                    <!-- Etape 3 -->
-                    <Border Margin="0,14,0,0" Style="{StaticResource PDVCard}">
-                        <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="46"/>
-                                    <ColumnDefinition Width="*"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Grid.Column="0" Style="{StaticResource PDVStepCircle}">
-                                    <TextBlock Text="3" Foreground="White"
-                                               FontWeight="SemiBold" FontSize="15"
-                                               HorizontalAlignment="Center"
-                                               VerticalAlignment="Center"/>
-                                </Border>
-                                <TextBlock Grid.Column="1"
-                                           Text="Création des plans de vente"
-                                           FontSize="17"
-                                           FontWeight="SemiBold"
-                                           VerticalAlignment="Center"/>
-                            </Grid>
-
-                            <Grid Margin="0,14,0,0">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="47*"/>
-                                    <ColumnDefinition Width="18"/>
-                                    <ColumnDefinition Width="53*"/>
-                                </Grid.ColumnDefinitions>
-
-                                <StackPanel Grid.Column="0">
-                                    <Button x:Name="CreateBatchButton"
-                                            Content="Créer les plans de vente"
-                                            Style="{StaticResource PDVPrimaryButton}"
-                                            Click="CreateBatch_Click"/>
-                                    <TextBlock x:Name="CreationInfoText"
-                                               Margin="0,8,0,0"
-                                               Style="{DynamicResource TAASecondaryText}"/>
-                                </StackPanel>
-
-                                <StackPanel Grid.Column="2">
-                                    <TextBlock Text="Le module va créer automatiquement :"
-                                               FontWeight="SemiBold"/>
-                                    <TextBlock Text="✓  les vues logement"
-                                               Margin="0,6,0,0"/>
+                        <Button Grid.Column="3" x:Name="CreateBatchButton"
+                                Content="Créer les plans de vente"
+                                VerticalAlignment="Center"
+                                IsEnabled="False"
+                                Style="{StaticResource PDVPrimaryButton}"
+                                Click="CreateBatch_Click"
+                                ToolTipService.ShowOnDisabled="True">
+                            <Button.ToolTip>
+                                <StackPanel>
+                                    <TextBlock Text="Le module va créer automatiquement :" FontWeight="SemiBold"/>
+                                    <TextBlock Text="✓  les vues logement" Margin="0,6,0,0"/>
                                     <TextBlock Text="✓  les étiquettes de pièces"/>
                                     <TextBlock Text="✓  les cotations"/>
                                     <TextBlock Text="✓  le repérage du niveau"/>
                                     <TextBlock Text="✓  toutes les nomenclatures"/>
                                     <TextBlock Text="✓  la feuille complète avec cartouche"/>
                                 </StackPanel>
-                            </Grid>
-                        </StackPanel>
-                    </Border>
-                </StackPanel>
-            </ScrollViewer>
+                            </Button.ToolTip>
+                        </Button>
+                    </Grid>
+                </Border>
+            </Grid>
 
             <!-- Colonne droite -->
             <Grid Grid.Column="2">

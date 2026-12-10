@@ -888,7 +888,12 @@ cartouche et la génération mono-niveau et duplex. Le type choisi est transmis
 au moteur de repérage. Registre BUG-PDV-034, documentation Plans de vente,
 protocole de recette, roadmap et changelog actualisés.
 
-**Tests automatisés réussis.** 319 Plans de vente et 1 017 au total sous Python
+**Mise en page WPF.** L'étape 2 répartit les six champs en deux colonnes
+égales et affiche le résumé sous la confirmation sur toute la largeur. L'étape 3
+reste visible sous les deux étapes défilantes. Le contrôle visuel standard
+et à DPI élevé figure dans le protocole de recette.
+
+**Tests automatisés réussis.** 320 Plans de vente et 1 018 au total sous Python
 hors Revit. La base vérifiée a donné 999 réussites. Les vues dépendantes et
 l'intégration WPF sont encore à vérifier dans Revit.
 

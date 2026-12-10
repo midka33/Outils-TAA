@@ -79,7 +79,6 @@ class PlansVenteFinalWindow(forms.WPFWindow):
         self._template_inspection = None
         self._template_preview_path = None
         self._multilevel_mode = "sheet_per_level"
-        self._multilevel_template_info = None
         self._busy = False
         self._analysis_warnings = []
         self._settings = {
@@ -473,7 +472,6 @@ class PlansVenteFinalWindow(forms.WPFWindow):
     def _invalidate_template_confirmation(self):
         self._confirmed_template_roles = None
         self._template_inspection = None
-        self._multilevel_template_info = None
         self._clear_main_view_zone_line_styles()
         self._clear_preview_overlays()
         self._refresh_creation_state()
@@ -484,6 +482,8 @@ class PlansVenteFinalWindow(forms.WPFWindow):
         self._show_sheet_preview(None, None)
         self._template_role_catalog = None
         self.TemplateRolesPanel.IsEnabled = False
+        self.LocationPlanCombo.IsEnabled = False
+        self.ConfirmTemplateRolesButton.IsEnabled = False
         self.LocationFillCombo.IsEnabled = False
         self.LocationFillCombo.ItemsSource = []
         for combo in self._template_role_combos():
@@ -694,7 +694,6 @@ class PlansVenteFinalWindow(forms.WPFWindow):
             )
             self._template_inspection = inspection
             self._confirmed_template_roles = roles
-            self._multilevel_template_info = template_mode
             self._multilevel_mode = str(
                 template_mode.get("mode", "sheet_per_level")
             )
@@ -720,46 +719,25 @@ class PlansVenteFinalWindow(forms.WPFWindow):
                 self._export_and_show_sheet_preview(choice, inspection)
             finally:
                 self._hide_template_activity()
+        multilevel_label = (
+            "une feuille pour les deux niveaux"
+            if self._multilevel_mode == "one_sheet"
+            else "une feuille par niveau"
+        )
         self.TemplateDetailsText.Text = (
-            "Rôles confirmés\n"
-            "Échelle logement : 1:{}\n"
-            "Nomenclatures : {}\n"
-            "Repérage : {}\n"
-            "Étiquette : {}\n"
-            "Cote : {}"
+            "Rôles confirmés · Échelle 1:{} · Repérage : {} · Nomenclatures : {}"
+            " · Étiquettes : {} · Cotations : {} · Multiniveau : {}"
         ).format(
             inspection.reference_scale or "?",
-            len(inspection.schedule_names),
             inspection.location_view_name or "sans repérage",
-            inspection.room_tag_type_name or "non détecté",
-            inspection.dimension_type_name or "non détecté",
+            len(inspection.schedule_names),
+            inspection.room_tag_type_name or "non détectées",
+            inspection.dimension_type_name or "non détectées",
+            multilevel_label,
         )
-        if self._multilevel_template_info is not None:
-            self.TemplateDetailsText.Text += (
-                "\nMulti-niveaux : {}"
-            ).format(
-                self._multilevel_template_info.get(
-                    "summary",
-                    "comportement automatique",
-                )
-            )
-            if hasattr(self, "MultiLevelInfoText"):
-                self.MultiLevelInfoText.Text = (
-                    self._multilevel_template_info.get(
-                        "summary",
-                        "Comportement multi-niveaux détecté automatiquement.",
-                    )
-                )
-
         if inspection.warnings:
-            self.TemplateDetailsText.Text += (
-                "\n\nÀ vérifier :\n- {}"
-            ).format(
-                "\n- ".join(
-                    str(item)
-                    for item in inspection.warnings
-                    if str(item).strip()
-                )
+            self.TemplateDetailsText.Text += "\nÀ vérifier : {}".format(
+                " · ".join(str(item) for item in inspection.warnings if str(item).strip())
             )
             self.StatusText.Text = (
                 "Modèle analysé avec {} avertissement(s)."

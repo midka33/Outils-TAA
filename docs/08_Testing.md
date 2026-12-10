@@ -808,9 +808,21 @@ et recharger pyRevit. Relever le SHA testé et ouvrir **Plans de vente**.
 | Mémoire | Confirmer deux feuilles, fermer et rouvrir l'outil, puis les resélectionner. Renommer une vue et vérifier la reprise. Retirer un plan placé ou supprimer/remplacer le type mémorisé puis rouvrir la feuille. Une ancienne attribution devenue invalide ne doit pas activer la création. Vérifier aussi que les options avancées restent enregistrées. |
 | Régression V1.1 | Générer des logements natifs et liés, avec des niveaux SITE et des zones de cartouche valides. Contrôler cadrages, étiquettes, cotations, nomenclatures, légendes, cartouche, échelle, repérage, rapport et absence de doublons. Sur un lot long, vérifier l'indicateur et le rapport, y compris si un logement échoue. Contrôler aussi le retour d'activité et la fermeture de l'indicateur lors d'une lecture ou d'un aperçu de feuille long ou en erreur. |
 
-**Contrôles automatisés de la branche :** 319 tests Plans de vente réussis
+### Recette visuelle de l'étape 2
+
+1. À 1920 × 1080, à 100 % puis à 125 % de mise à l'échelle Windows, ouvrir
+   Plans de vente. Vérifier la visibilité initiale des trois étapes et la
+   lisibilité des champs, à vide puis avec une feuille confirmée.
+2. Confirmer une feuille avec des noms de vues et de types longs. Vérifier
+   que le résumé et les avertissements reviennent à la ligne sur toute la
+   largeur. Contrôler l'aperçu et le parcours au clavier.
+3. Réduire la hauteur disponible ou augmenter le DPI. Faire défiler les
+   étapes 1 et 2 et vérifier que le bouton de création reste visible et ne
+   s'active qu'avec une configuration confirmée et un logement sélectionné.
+
+**Contrôles automatisés de la branche :** 320 tests Plans de vente réussis
 (`PYTHONPATH=OutilsTAA.extension/lib .venv/bin/python -m pytest -q tests/plans_vente`)
-et 1 017 tests réussis au total (`.venv/bin/python -m pytest -q`).
+et 1 018 tests réussis au total (`.venv/bin/python -m pytest -q`).
 La référence `326ade60` donnait 999 tests réussis. Les assertions Python,
 les doubles d'API et l'analyse XAML s'exécutent hors Revit. La recette
 ci-dessus reste à effectuer.

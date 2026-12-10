@@ -293,3 +293,37 @@ def test_final_wpf_window_connects_hatch_role_and_confirmation_handlers():
     window = (PANEL / "ui/plans_vente_final_window.py").read_text(encoding="utf-8")
     assert "and self._confirmed_template_roles is not None" in window
     assert window.count("template_roles=self._confirmed_template_roles,") >= 4
+
+
+def test_template_layout_balances_fields_and_keeps_creation_outside_scroll():
+    root = ElementTree.parse(PANEL / "ui/plans_vente_final.xaml").getroot()
+    namespace = {"wpf": "http://schemas.microsoft.com/winfx/2006/xaml/presentation"}
+    name_key = "{http://schemas.microsoft.com/winfx/2006/xaml}Name"
+    named = {node.get(name_key): node for node in root.iter() if node.get(name_key)}
+    parent = {child: node for node in root.iter() for child in node}
+
+    left = parent[named["SheetTemplateCombo"]]
+    right = parent[named["FirstMainPlanCombo"]]
+    assert [node.get(name_key) for node in left if node.get(name_key)] == [
+        "SheetTemplateCombo", "LocationFillCombo", "LocationPlanCombo",
+    ]
+    assert [node.get(name_key) for node in right if node.get(name_key)] == [
+        "FirstMainPlanCombo", "SecondMainPlanCombo", "MainViewZoneLineStyleCombo",
+    ]
+    fields = parent[left]
+    assert parent[right] is fields
+    columns = fields.findall("wpf:Grid.ColumnDefinitions/wpf:ColumnDefinition", namespace)
+    assert columns[0].get("Width") == columns[2].get("Width") == "*"
+
+    confirm = named["ConfirmTemplateRolesButton"]
+    details = named["TemplateDetailsText"]
+    section = parent[fields]
+    assert parent[confirm] is parent[details] is section
+    assert list(section).index(fields) < list(section).index(confirm) < list(section).index(details)
+    assert details.get("TextWrapping") == "Wrap"
+
+    scroll = root.find(".//wpf:ScrollViewer", namespace)
+    assert scroll.get("VerticalScrollBarVisibility") == "Auto"
+    assert fields in list(scroll.iter())
+    assert named["CreateBatchButton"] not in list(scroll.iter())
+    assert named["CreateBatchButton"].get("Click") == "CreateBatch_Click"
