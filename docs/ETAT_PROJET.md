@@ -1,3 +1,15 @@
+## Publication officielle v1.6.1 — automatisation GitHub Actions (10 décembre 2026)
+
+**Solution proposée et implémentée sur branche :** workflow ponctuel `.github/workflows/publish-v1.6.1.yml`, branche `release/publish-v1.6.1-actions`, destiné à publier la v1.6.1 depuis un runner GitHub, car la session Codex Cloud ne peut pas téléverser vers `uploads.github.com` (HTTP 403) et le connecteur GitHub du chat ne fournit pas l'action de création de release.
+
+**Référence :** PR #72 fusionnée sur `main`, commit `d2d0ef49b156bb8bc81e60cbdb4486588f069736`. Le workflow préparatoire GitHub Actions `48552914506` a réussi sur ce SHA et produit un ZIP de 241 entrées et quatre tutoriels avec SHA-256 vérifiés.
+
+**Sécurité et périmètre :** déclenchement uniquement à l'ajout du workflow sur `main` ; refus si le tag ou la release v1.6.1 existe ; contrôles Python, emballage depuis le SHA exécuté, publication stable avec `contents: write` limité au job, vérification post-publication du tag, du nombre de fichiers et des octets téléchargés. Aucun code métier Revit modifié.
+
+**Statut :** workflow proposé pour PR de publication ; tests automatisés du workflow et publication réelle non encore confirmés. Ne pas considérer comme publiée avant vérification effective de GitHub. Les recettes complémentaires duplex, vues dépendantes complexes, DPI élevé et installation pilote Windows/Revit demeurent ouvertes ; ne pas déployer en agence avant cette recette.
+
+---
+
 # Outils TAA — État de reprise du développement
 
 ## État consolidé — 30 novembre 2026

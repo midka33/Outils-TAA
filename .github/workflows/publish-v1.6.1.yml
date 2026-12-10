@@ -1,0 +1,82 @@
+name: Publication unique Outils TAA v1.6.1
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/publish-v1.6.1.yml"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publication-officielle-v1.6.1
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Tester, construire, publier et verifier v1.6.1
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: true
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Verifier le tag absent
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if gh release view v1.6.1 >/dev/null 2>&1; then
+            echo "La release v1.6.1 existe deja"; exit 1
+          fi
+          if git ls-remote --tags origin refs/tags/v1.6.1 | grep -q refs/tags/v1.6.1; then
+            echo "Le tag v1.6.1 existe deja"; exit 1
+          fi
+      - name: Installer pytest
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Tests Export et Parametres
+        run: >-
+          python -m pytest tests OutilsTAA.extension/OutilsTAA.tab/Export.panel/tests
+          --ignore=tests/calculation --ignore=tests/plans_vente
+          --ignore=tests/test_export_ribbon_contract.py --import-mode=importlib -q
+      - name: Contrat ruban
+        run: python -m pytest tests/test_export_ribbon_contract.py -q
+      - name: Tests Calculs des pieces
+        run: python -m pytest tests/calculation -q
+      - name: Tests Plans de vente
+        env:
+          PYTHONPATH: ${{ github.workspace }}/OutilsTAA.extension/lib
+        run: python -m pytest tests/plans_vente -q
+      - name: Construire et verifier le paquet
+        run: bash .github/scripts/package-v1.6.1.sh dist
+      - name: Publier la release officielle
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(cat dist/COMMIT.txt)" = "$GITHUB_SHA"
+          (cd dist && sha256sum -c SHA256SUMS.txt)
+          gh release create v1.6.1 \
+            dist/Outils-TAA_v1.6.1.zip \
+            dist/Tutoriel_Export_v1.6.1.md \
+            dist/Tutoriel_Calculs_Pieces_v1.6.1.md \
+            dist/Tutoriel_Plans_de_Vente_v1.6.1.md \
+            dist/Tutoriel_Parametres_v1.6.1.md \
+            --target "$GITHUB_SHA" \
+            --title "Outils TAA v1.6.1 — correctif Plans de vente" \
+            --notes-file docs/release/Notes_v1.6.1.md
+      - name: Verifier la publication et les octets telecharges
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release view v1.6.1 --json isDraft,isPrerelease,assets --jq 'if (.isDraft == false and .isPrerelease == false and (.assets | length) == 5) then true else error("Release incorrecte") end'
+          tag_sha="$(git ls-remote --tags origin refs/tags/v1.6.1 | cut -f1)"
+          test "$tag_sha" = "$GITHUB_SHA"
+          mkdir -p dist-verification
+          gh release download v1.6.1 --dir dist-verification
+          (cd dist-verification && sha256sum -c ../dist/SHA256SUMS.txt)
+          gh release view v1.6.1 --json url --jq .url
